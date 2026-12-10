@@ -1,0 +1,11 @@
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids/
+!/tmp/storage/
+/storage/*
+!/storage/.keep
+/vendor/bundle
+/config/master.key
