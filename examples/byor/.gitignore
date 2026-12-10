@@ -8,4 +8,5 @@
 /storage/*
 !/storage/.keep
 /vendor/bundle
+/vendor/gems
 /config/master.key

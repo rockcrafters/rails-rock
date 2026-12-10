@@ -3,4 +3,5 @@
 /tmp/*
 /storage/*
 /vendor/bundle
+/vendor/gems
 /config/master.key
