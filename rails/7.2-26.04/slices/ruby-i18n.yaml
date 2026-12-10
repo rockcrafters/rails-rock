@@ -1,0 +1,16 @@
+package: ruby-i18n
+
+essential:
+  ruby-i18n_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-concurrent_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/i18n-*/**:
+      /usr/share/rubygems-integration/all/specifications/i18n-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-i18n/copyright:

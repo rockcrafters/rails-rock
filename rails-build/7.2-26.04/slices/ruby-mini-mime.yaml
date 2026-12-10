@@ -1,0 +1,14 @@
+package: ruby-mini-mime
+
+essential:
+  ruby-mini-mime_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/mini_mime-*/**:
+      /usr/share/rubygems-integration/all/specifications/mini_mime-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-mini-mime/copyright:

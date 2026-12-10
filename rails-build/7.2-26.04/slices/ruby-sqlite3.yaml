@@ -1,0 +1,20 @@
+package: ruby-sqlite3
+
+essential:
+  ruby-sqlite3_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+      libsqlite3-0_libs:
+      ruby-mini-portile2_rubygems:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/sqlite3-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/sqlite3-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/sqlite3-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-sqlite3/copyright:

@@ -1,0 +1,14 @@
+package: ruby-csv
+
+essential:
+  ruby-csv_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/csv-*/**:
+      /usr/share/rubygems-integration/all/specifications/csv-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-csv/copyright:

@@ -1,0 +1,21 @@
+package: ruby-pg
+
+essential:
+  ruby-pg_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libpq5_libs:
+      libruby3.3_libs:
+    contents:
+      /usr/lib/*-linux-*/ruby/vendor_ruby/3.3.0/pg/postgresql_lib_path.rb:
+      /usr/lib/*-linux-*/ruby/vendor_ruby/3.3.0/pg_ext.so:
+      /usr/lib/ruby/vendor_ruby/pg.rb:
+      /usr/lib/ruby/vendor_ruby/pg/**:
+      /usr/share/rubygems-integration/3.3.0/specifications/pg-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-pg/copyright:

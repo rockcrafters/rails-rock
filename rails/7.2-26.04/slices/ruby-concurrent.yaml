@@ -1,0 +1,16 @@
+package: ruby-concurrent
+
+essential:
+  ruby-concurrent_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/concurrent-ruby-?.*/**:
+      /usr/share/rubygems-integration/all/gems/concurrent-ruby-edge-*/**:
+      /usr/share/rubygems-integration/all/specifications/concurrent-ruby-?.*.gemspec:
+      /usr/share/rubygems-integration/all/specifications/concurrent-ruby-edge-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-concurrent/copyright:

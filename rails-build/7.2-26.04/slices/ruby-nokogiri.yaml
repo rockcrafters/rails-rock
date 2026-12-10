@@ -1,0 +1,31 @@
+package: ruby-nokogiri
+
+essential:
+  ruby-nokogiri_copyright:
+
+slices:
+  bins:
+    essential:
+      ruby-nokogiri_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/nokogiri:
+
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+      libxml2-16_libs:
+      libxslt1.1_libs:
+      racc_rubygems:
+      ruby-mini-portile2_rubygems:
+      ruby-pkg-config_rubygems:
+      zlib1g_libs:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/nokogiri-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/nokogiri-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/nokogiri-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-nokogiri/copyright:

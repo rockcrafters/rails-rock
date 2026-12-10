@@ -1,0 +1,17 @@
+package: ruby-activejob
+
+essential:
+  ruby-activejob_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-activesupport_rubygems:
+      ruby-globalid_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/activejob-*/**:
+      /usr/share/rubygems-integration/all/specifications/activejob-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-activejob/copyright:

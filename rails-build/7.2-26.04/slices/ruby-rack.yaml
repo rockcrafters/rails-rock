@@ -1,0 +1,14 @@
+package: ruby-rack
+
+essential:
+  ruby-rack_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rack-?.*/**:
+      /usr/share/rubygems-integration/all/specifications/rack-?.*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rack/copyright:

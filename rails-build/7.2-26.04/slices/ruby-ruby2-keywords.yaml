@@ -1,0 +1,14 @@
+package: ruby-ruby2-keywords
+
+essential:
+  ruby-ruby2-keywords_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/ruby2_keywords-*/**:
+      /usr/share/rubygems-integration/all/specifications/ruby2_keywords-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-ruby2-keywords/copyright:

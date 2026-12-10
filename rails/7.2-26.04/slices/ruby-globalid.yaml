@@ -1,0 +1,16 @@
+package: ruby-globalid
+
+essential:
+  ruby-globalid_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-activesupport_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/globalid-*/**:
+      /usr/share/rubygems-integration/all/specifications/globalid-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-globalid/copyright:

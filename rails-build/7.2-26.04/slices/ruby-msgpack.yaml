@@ -1,0 +1,18 @@
+package: ruby-msgpack
+
+essential:
+  ruby-msgpack_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/msgpack-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/msgpack-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/msgpack-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-msgpack/copyright:

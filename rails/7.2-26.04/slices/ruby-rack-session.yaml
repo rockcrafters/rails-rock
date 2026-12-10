@@ -1,0 +1,17 @@
+package: ruby-rack-session
+
+essential:
+  ruby-rack-session_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-base64_rubygems:
+      ruby-rack_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rack-session-*/**:
+      /usr/share/rubygems-integration/all/specifications/rack-session-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rack-session/copyright:

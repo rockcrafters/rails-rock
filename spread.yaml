@@ -7,6 +7,7 @@ exclude:
   - .agents
   - build
   - examples/*/vendor/bundle
+  - examples/*/vendor/gems
   - examples/*/tmp
   - examples/*/log
   - tests/spread/tmp
@@ -46,8 +47,8 @@ suites:
         fi
         skopeo --insecure-policy copy "oci-archive:$rock" "docker-daemon:$image:latest"
       }
-      load "$SPREAD_PATH/rails/3.3-26.04/rails_3.3-26.04_$arch.rock" "$RAILS_IMAGE"
-      load "$SPREAD_PATH/rails-build/3.3-26.04/rails-build_3.3-26.04_$arch.rock" "$RAILS_BUILD_IMAGE"
+      load "$SPREAD_PATH/rails/7.2-26.04/rails_7.2-26.04_$arch.rock" "$RAILS_IMAGE"
+      load "$SPREAD_PATH/rails-build/7.2-26.04/rails-build_7.2-26.04_$arch.rock" "$RAILS_BUILD_IMAGE"
       mkdir -p "$TMPDIR"
 
     restore: |

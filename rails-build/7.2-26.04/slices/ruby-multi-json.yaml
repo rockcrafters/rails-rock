@@ -1,0 +1,15 @@
+package: ruby-multi-json
+
+essential:
+  ruby-multi-json_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/lib/ruby/vendor_ruby/multi_json.rb:
+      /usr/lib/ruby/vendor_ruby/multi_json/**:
+      /usr/share/rubygems-integration/all/specifications/multi_json-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-multi-json/copyright:

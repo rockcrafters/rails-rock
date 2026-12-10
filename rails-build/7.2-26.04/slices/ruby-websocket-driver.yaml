@@ -1,0 +1,19 @@
+package: ruby-websocket-driver
+
+essential:
+  ruby-websocket-driver_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+      ruby-websocket-extensions_rubygems:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/websocket-driver-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/websocket-driver-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/websocket-driver-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-websocket-driver/copyright:

@@ -1,0 +1,14 @@
+package: ruby-crass
+
+essential:
+  ruby-crass_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/crass-*/**:
+      /usr/share/rubygems-integration/all/specifications/crass-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-crass/copyright:

@@ -1,0 +1,23 @@
+package: ruby-rackup
+
+essential:
+  ruby-rackup_copyright:
+
+slices:
+  bins:
+    essential:
+      ruby-rackup_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/rackup:
+
+  rubygems:
+    essential:
+      ruby-rack_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rackup-*/**:
+      /usr/share/rubygems-integration/all/specifications/rackup-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rackup/copyright:

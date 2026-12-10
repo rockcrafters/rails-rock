@@ -1,0 +1,17 @@
+package: ruby-mail
+
+essential:
+  ruby-mail_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libruby3.3_core:
+      ruby-mini-mime_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/mail-*/**:
+      /usr/share/rubygems-integration/all/specifications/mail-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-mail/copyright:

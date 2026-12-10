@@ -1,0 +1,19 @@
+package: ruby-bootsnap
+
+essential:
+  ruby-bootsnap_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+      ruby-msgpack_rubygems:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/bootsnap-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/bootsnap-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/bootsnap-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-bootsnap/copyright:

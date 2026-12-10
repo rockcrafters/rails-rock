@@ -1,0 +1,14 @@
+package: ruby-marcel
+
+essential:
+  ruby-marcel_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/marcel-*/**:
+      /usr/share/rubygems-integration/all/specifications/marcel-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-marcel/copyright:

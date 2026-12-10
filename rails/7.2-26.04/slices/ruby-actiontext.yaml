@@ -1,0 +1,20 @@
+package: ruby-actiontext
+
+essential:
+  ruby-actiontext_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-activerecord_rubygems:
+      ruby-activestorage_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-nokogiri_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/actiontext-*/**:
+      /usr/share/rubygems-integration/all/specifications/actiontext-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-actiontext/copyright:

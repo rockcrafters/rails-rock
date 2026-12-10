@@ -1,14 +1,16 @@
 name: rails-build
-version: "3.3-26.04"
+version: "7.2-26.04"
 
 title: rails-build-rock
-summary: Chiselled Ruby 3.3 toolchain to build Ruby on Rails apps
+summary: Chiselled Ruby on Rails 7.2 toolchain from the Ubuntu archive
 description: |
-  bare-base rock for the build stage of a ruby on rails app. it carries ruby
-  3.3 with its headers, rubygems and bundler, gcc and make, pkg-config, git
-  and the headers of the libraries rails apps commonly link against: libpq,
-  libyaml, openssl and zlib. gems with native extensions build here against
-  the same debs the rails rock runs them on.
+  bare-base rock for the build stage of a ruby on rails app. it carries the
+  rails rock's ruby 3.3 and rails 7.2 gems from the ubuntu archive, with the
+  rails, rake and puma commands to start a new app, plus ruby's headers,
+  rubygems and bundler, gcc and make, pkg-config, git and the headers of the
+  libraries rails apps commonly link against: libpq, libyaml, openssl and
+  zlib. gems with native extensions build here against the same debs the
+  rails rock runs them on.
 
   bash and coreutils make RUN steps work, and apt-get can add what else a
   build needs.
@@ -23,11 +25,14 @@ platforms:
 
 environment:
   RAILS_ENV: production
-  BUNDLE_DEPLOYMENT: "1"
-  BUNDLE_PATH: /app/vendor/bundle
+  BUNDLE_FROZEN: "1"
   BUNDLE_WITHOUT: development:test
   # use the bundler in the rock, not whatever version the lockfile names
   BUNDLE_VERSION: system
+  # gems the archive does not have are bundled into the app. the trailing
+  # colon keeps rubygems' default path, with the archive's gems, after it.
+  GEM_HOME: /app/vendor/gems
+  GEM_PATH: "/app/vendor/gems:"
   # the build stage runs as root, as docker builds do
   BUNDLE_SILENCE_ROOT_WARNING: "1"
   # the gems these load are not in the rock
@@ -86,8 +91,18 @@ parts:
         libyaml-dev_pkgconfig \
         make_bins \
         pkgconf_bins \
+        puma_bins \
+        rake_bins \
+        ruby-bootsnap_rubygems \
         ruby-bundler_bins \
+        ruby-jbuilder_rubygems \
+        ruby-pg_rubygems \
+        ruby-propshaft_rubygems \
+        ruby-rails_rubygems \
+        ruby-railties_bins \
         ruby-rubygems_bins \
+        ruby-sqlite3_rubygems \
+        ruby-stimulus-rails_rubygems \
         ruby3.3-dev_headers \
         ruby3.3-dev_libs \
         ruby3.3-dev_pkgconfig \

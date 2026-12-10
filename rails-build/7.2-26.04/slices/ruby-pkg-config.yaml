@@ -1,0 +1,14 @@
+package: ruby-pkg-config
+
+essential:
+  ruby-pkg-config_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/pkg-config-*/**:
+      /usr/share/rubygems-integration/all/specifications/pkg-config-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-pkg-config/copyright:

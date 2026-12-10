@@ -1,0 +1,16 @@
+package: ruby-stimulus-rails
+
+essential:
+  ruby-stimulus-rails_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-railties_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/stimulus-rails-*/**:
+      /usr/share/rubygems-integration/all/specifications/stimulus-rails-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-stimulus-rails/copyright:

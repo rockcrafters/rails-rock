@@ -1,0 +1,21 @@
+package: ruby-thor
+
+essential:
+  ruby-thor_copyright:
+
+slices:
+  bins:
+    essential:
+      ruby-thor_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/thor:
+
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/thor-*/**:
+      /usr/share/rubygems-integration/all/specifications/thor-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-thor/copyright:

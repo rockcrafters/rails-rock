@@ -1,0 +1,14 @@
+package: ruby-connection-pool
+
+essential:
+  ruby-connection-pool_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/connection_pool-*/**:
+      /usr/share/rubygems-integration/all/specifications/connection_pool-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-connection-pool/copyright:

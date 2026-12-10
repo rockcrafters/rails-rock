@@ -1,0 +1,27 @@
+package: ruby-rails
+
+essential:
+  ruby-rails_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actioncable_rubygems:
+      ruby-actionmailbox_rubygems:
+      ruby-actionmailer_rubygems:
+      ruby-actionpack_rubygems:
+      ruby-actiontext_rubygems:
+      ruby-actionview_rubygems:
+      ruby-activejob_rubygems:
+      ruby-activemodel_rubygems:
+      ruby-activerecord_rubygems:
+      ruby-activestorage_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-bundler_libs:
+      ruby-railties_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/specifications/rails-?.*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rails/copyright:

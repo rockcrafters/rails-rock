@@ -1,0 +1,14 @@
+package: ruby-method-source
+
+essential:
+  ruby-method-source_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/method_source-*/**:
+      /usr/share/rubygems-integration/all/specifications/method_source-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-method-source/copyright:

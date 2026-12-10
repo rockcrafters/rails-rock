@@ -1,0 +1,14 @@
+package: ruby-builder
+
+essential:
+  ruby-builder_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/builder-*/**:
+      /usr/share/rubygems-integration/all/specifications/builder-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-builder/copyright:

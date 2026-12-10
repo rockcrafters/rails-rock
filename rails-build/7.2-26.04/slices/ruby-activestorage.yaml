@@ -1,0 +1,20 @@
+package: ruby-activestorage
+
+essential:
+  ruby-activestorage_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-activejob_rubygems:
+      ruby-activerecord_rubygems:
+      ruby-marcel_rubygems:
+      ruby-mini-mime_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/activestorage-*/**:
+      /usr/share/rubygems-integration/all/specifications/activestorage-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-activestorage/copyright:

@@ -1,0 +1,21 @@
+package: rake
+
+essential:
+  rake_copyright:
+
+slices:
+  bins:
+    essential:
+      rake_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/rake:
+
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rake-*/**:
+      /usr/share/rubygems-integration/all/specifications/rake-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/rake/copyright:

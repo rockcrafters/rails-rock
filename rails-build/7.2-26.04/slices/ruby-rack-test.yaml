@@ -1,0 +1,16 @@
+package: ruby-rack-test
+
+essential:
+  ruby-rack-test_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-rack_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rack-test-*/**:
+      /usr/share/rubygems-integration/all/specifications/rack-test-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rack-test/copyright:

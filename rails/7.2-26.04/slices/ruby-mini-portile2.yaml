@@ -1,0 +1,14 @@
+package: ruby-mini-portile2
+
+essential:
+  ruby-mini-portile2_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/mini_portile2-*/**:
+      /usr/share/rubygems-integration/all/specifications/mini_portile2-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-mini-portile2/copyright:

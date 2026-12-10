@@ -1,0 +1,14 @@
+package: ruby-zeitwerk
+
+essential:
+  ruby-zeitwerk_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/zeitwerk-*/**:
+      /usr/share/rubygems-integration/all/specifications/zeitwerk-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-zeitwerk/copyright:

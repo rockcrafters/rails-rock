@@ -14,7 +14,7 @@ jobs:
     strategy:
       matrix:
         version:
-          - '3.3-26.04'
+          - '7.2-26.04'
     uses: ./.github/workflows/build.yaml
     with:
       version: ${{ matrix.version }}
@@ -24,7 +24,7 @@ jobs:
     strategy:
       matrix:
         version:
-          - '3.3-26.04'
+          - '7.2-26.04'
     uses: ./.github/workflows/test.yaml
     with:
       version: ${{ matrix.version }}
@@ -38,7 +38,7 @@ jobs:
     strategy:
       matrix:
         version:
-          - '3.3-26.04'
+          - '7.2-26.04'
         rock: [rails, rails-build]
     permissions:
       contents: read

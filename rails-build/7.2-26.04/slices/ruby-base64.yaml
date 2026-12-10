@@ -1,0 +1,14 @@
+package: ruby-base64
+
+essential:
+  ruby-base64_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/base64-*/**:
+      /usr/share/rubygems-integration/all/specifications/base64-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-base64/copyright:

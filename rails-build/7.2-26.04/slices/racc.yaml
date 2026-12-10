@@ -1,0 +1,22 @@
+package: racc
+
+essential:
+  racc_copyright:
+
+slices:
+  bins:
+    essential:
+      racc_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/racc:
+
+  rubygems:
+    contents:
+      /usr/lib/ruby/vendor_ruby/racc.rb:
+      /usr/lib/ruby/vendor_ruby/racc/**:
+      /usr/share/rubygems-integration/all/specifications/racc-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/racc/copyright:

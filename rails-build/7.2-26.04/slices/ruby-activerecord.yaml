@@ -1,0 +1,17 @@
+package: ruby-activerecord
+
+essential:
+  ruby-activerecord_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-activemodel_rubygems:
+      ruby-activesupport_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/activerecord-*/**:
+      /usr/share/rubygems-integration/all/specifications/activerecord-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-activerecord/copyright:

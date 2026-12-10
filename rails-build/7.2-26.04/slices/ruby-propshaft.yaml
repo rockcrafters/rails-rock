@@ -1,0 +1,18 @@
+package: ruby-propshaft
+
+essential:
+  ruby-propshaft_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-rack_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/propshaft-*/**:
+      /usr/share/rubygems-integration/all/specifications/propshaft-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-propshaft/copyright:

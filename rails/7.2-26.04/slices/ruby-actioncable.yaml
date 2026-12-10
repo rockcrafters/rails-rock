@@ -1,0 +1,18 @@
+package: ruby-actioncable
+
+essential:
+  ruby-actioncable_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-nio4r_rubygems:
+      ruby-websocket-driver_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/actioncable-*/**:
+      /usr/share/rubygems-integration/all/specifications/actioncable-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-actioncable/copyright:

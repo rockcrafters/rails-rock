@@ -1,0 +1,14 @@
+package: ruby-erubi
+
+essential:
+  ruby-erubi_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/erubi-*/**:
+      /usr/share/rubygems-integration/all/specifications/erubi-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-erubi/copyright:

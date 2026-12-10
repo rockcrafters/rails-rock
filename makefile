@@ -6,7 +6,7 @@
 help:  ## Show this help
 	@awk 'BEGIN {FS = ":.*?## "} /^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} /^[a-zA-Z_.\/-]+:.*?## / {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-VERSION ?= 3.3-26.04
+VERSION ?= 7.2-26.04
 
 # macos reports arm64, linux reports aarch64
 UNAME_M := $(shell uname -m)

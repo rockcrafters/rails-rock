@@ -1,0 +1,16 @@
+package: ruby-activemodel
+
+essential:
+  ruby-activemodel_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-activesupport_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/activemodel-*/**:
+      /usr/share/rubygems-integration/all/specifications/activemodel-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-activemodel/copyright:

@@ -1,0 +1,14 @@
+package: ruby-did-you-mean
+
+essential:
+  ruby-did-you-mean_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/did_you_mean-*/**:
+      /usr/share/rubygems-integration/all/specifications/did_you_mean-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-did-you-mean/copyright:

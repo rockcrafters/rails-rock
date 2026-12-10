@@ -1,0 +1,16 @@
+package: ruby-useragent
+
+essential:
+  ruby-useragent_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/lib/ruby/vendor_ruby/user_agent.rb:
+      /usr/lib/ruby/vendor_ruby/user_agent/**:
+      /usr/lib/ruby/vendor_ruby/useragent.rb:
+      /usr/share/rubygems-integration/all/specifications/useragent-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-useragent/copyright:

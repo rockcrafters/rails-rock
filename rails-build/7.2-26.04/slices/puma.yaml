@@ -1,0 +1,28 @@
+package: puma
+
+essential:
+  puma_copyright:
+
+slices:
+  bins:
+    essential:
+      puma_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/puma:
+      /usr/bin/pumactl:
+
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+      libssl3t64_libs:
+      ruby-nio4r_rubygems:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/puma-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/puma-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/puma-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/puma/copyright:

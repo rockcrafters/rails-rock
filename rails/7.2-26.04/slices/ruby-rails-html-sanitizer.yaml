@@ -1,0 +1,17 @@
+package: ruby-rails-html-sanitizer
+
+essential:
+  ruby-rails-html-sanitizer_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-loofah_rubygems:
+      ruby-nokogiri_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rails-html-sanitizer-*/**:
+      /usr/share/rubygems-integration/all/specifications/rails-html-sanitizer-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rails-html-sanitizer/copyright:

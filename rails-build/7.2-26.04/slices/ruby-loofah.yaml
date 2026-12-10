@@ -1,0 +1,17 @@
+package: ruby-loofah
+
+essential:
+  ruby-loofah_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-crass_rubygems:
+      ruby-nokogiri_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/loofah-*/**:
+      /usr/share/rubygems-integration/all/specifications/loofah-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-loofah/copyright:

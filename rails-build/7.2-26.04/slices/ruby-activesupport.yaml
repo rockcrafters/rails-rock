@@ -1,0 +1,22 @@
+package: ruby-activesupport
+
+essential:
+  ruby-activesupport_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libruby3.3_core:
+      ruby-base64_rubygems:
+      ruby-concurrent_rubygems:
+      ruby-connection-pool_rubygems:
+      ruby-i18n_rubygems:
+      ruby-minitest_rubygems:
+      ruby-tzinfo_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/activesupport-*/**:
+      /usr/share/rubygems-integration/all/specifications/activesupport-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-activesupport/copyright:

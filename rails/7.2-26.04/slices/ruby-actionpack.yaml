@@ -1,0 +1,23 @@
+package: ruby-actionpack
+
+essential:
+  ruby-actionpack_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionview_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-rack-session_rubygems:
+      ruby-rack-test_rubygems:
+      ruby-rack_rubygems:
+      ruby-rails-dom-testing_rubygems:
+      ruby-rails-html-sanitizer_rubygems:
+      ruby-useragent_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/actionpack-*/**:
+      /usr/share/rubygems-integration/all/specifications/actionpack-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-actionpack/copyright:

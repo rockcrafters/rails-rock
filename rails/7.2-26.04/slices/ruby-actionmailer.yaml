@@ -1,0 +1,20 @@
+package: ruby-actionmailer
+
+essential:
+  ruby-actionmailer_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-actionview_rubygems:
+      ruby-activejob_rubygems:
+      ruby-mail_rubygems:
+      ruby-rails-dom-testing_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/actionmailer-*/**:
+      /usr/share/rubygems-integration/all/specifications/actionmailer-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-actionmailer/copyright:

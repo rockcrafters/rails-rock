@@ -1,0 +1,29 @@
+package: ruby-railties
+
+essential:
+  ruby-railties_copyright:
+
+slices:
+  bins:
+    essential:
+      ruby-railties_rubygems:
+      ruby_ruby:
+    contents:
+      /usr/bin/rails:
+
+  rubygems:
+    essential:
+      rake_rubygems:
+      ruby-actionpack_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-method-source_rubygems:
+      ruby-rackup_rubygems:
+      ruby-thor_rubygems:
+      ruby-zeitwerk_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/railties-*/**:
+      /usr/share/rubygems-integration/all/specifications/railties-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-railties/copyright:

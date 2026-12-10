@@ -1,0 +1,14 @@
+package: ruby-minitest
+
+essential:
+  ruby-minitest_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/minitest-?.*/**:
+      /usr/share/rubygems-integration/all/specifications/minitest-?.*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-minitest/copyright:

@@ -1,0 +1,17 @@
+package: ruby-tzinfo
+
+essential:
+  ruby-tzinfo_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-concurrent_rubygems:
+      tzdata_zoneinfo:
+    contents:
+      /usr/share/rubygems-integration/all/gems/tzinfo-*/**:
+      /usr/share/rubygems-integration/all/specifications/tzinfo-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-tzinfo/copyright:

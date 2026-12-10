@@ -1,0 +1,14 @@
+package: ruby-websocket-extensions
+
+essential:
+  ruby-websocket-extensions_copyright:
+
+slices:
+  rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/websocket-extensions-*/**:
+      /usr/share/rubygems-integration/all/specifications/websocket-extensions-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-websocket-extensions/copyright:

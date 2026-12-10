@@ -1,0 +1,21 @@
+package: ruby-actionmailbox
+
+essential:
+  ruby-actionmailbox_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionpack_rubygems:
+      ruby-activejob_rubygems:
+      ruby-activerecord_rubygems:
+      ruby-activestorage_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-mail_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/actionmailbox-*/**:
+      /usr/share/rubygems-integration/all/specifications/actionmailbox-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-actionmailbox/copyright:

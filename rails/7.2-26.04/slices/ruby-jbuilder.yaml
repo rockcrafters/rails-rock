@@ -1,0 +1,18 @@
+package: ruby-jbuilder
+
+essential:
+  ruby-jbuilder_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-actionview_rubygems:
+      ruby-activesupport_rubygems:
+      ruby-multi-json_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/jbuilder-*/**:
+      /usr/share/rubygems-integration/all/specifications/jbuilder-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-jbuilder/copyright:

@@ -1,0 +1,19 @@
+package: ruby-rails-dom-testing
+
+essential:
+  ruby-rails-dom-testing_copyright:
+
+slices:
+  rubygems:
+    essential:
+      ruby-activesupport_rubygems:
+      ruby-minitest-mock_rubygems:
+      ruby-minitest_rubygems:
+      ruby-nokogiri_rubygems:
+    contents:
+      /usr/share/rubygems-integration/all/gems/rails-dom-testing-*/**:
+      /usr/share/rubygems-integration/all/specifications/rails-dom-testing-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-rails-dom-testing/copyright:

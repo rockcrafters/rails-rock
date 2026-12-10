@@ -1,0 +1,18 @@
+package: ruby-nio4r
+
+essential:
+  ruby-nio4r_copyright:
+
+slices:
+  rubygems:
+    essential:
+      libc6_libs:
+      libruby3.3_libs:
+    contents:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/extensions/*-linux-*/3.3.0/nio4r-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/gems/nio4r-*/**:
+      /usr/lib/*-linux-*/rubygems-integration/3.3.0/specifications/nio4r-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-nio4r/copyright:
