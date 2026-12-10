@@ -1,0 +1,14 @@
+#!/usr/bin/ruby
+# frozen_string_literal: true
+
+# what the rails service runs. there is no shell in the rock, so this stands in
+# for the bin/docker-entrypoint rails generates: prepare the database when the
+# app has one, then become the server.
+
+Dir.chdir(ENV.fetch('RAILS_ROOT', '/app'))
+
+if File.exist?('config/database.yml') && ENV['RAILS_DB_PREPARE'] != 'false'
+  system('bin/rails', 'db:prepare', exception: true)
+end
+
+exec('bin/rails', 'server', '--binding', ENV.fetch('BINDING', '0.0.0.0'))

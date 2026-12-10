@@ -1,0 +1,24 @@
+package: ruby3.3-dev
+
+essential:
+  ruby3.3-dev_copyright:
+
+slices:
+  libs:
+    essential:
+      libruby3.3_libs:
+    contents:
+      /usr/lib/*-linux-*/libruby-3.3.so:  # Symlink to libruby-3.3.so.3.3.* from libruby3.3
+
+  headers:
+    contents:
+      /usr/include/*-linux-*/ruby-3.3.0/ruby/config.h:
+      /usr/include/ruby-3.3.0/**:
+
+  pkgconfig:
+    contents:
+      /usr/lib/*-linux-*/pkgconfig/ruby-3.3.pc:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby3.3-dev/copyright:

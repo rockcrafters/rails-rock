@@ -1,0 +1,31 @@
+package: libssl-dev
+
+essential:
+  libssl-dev_copyright:
+
+slices:
+  libs:
+    essential:
+      libssl3t64_libs:
+    contents:
+      /usr/lib/*-linux-*/libcrypto.a:
+      /usr/lib/*-linux-*/libcrypto.so:  # Symlink to libcrypto.so.3 from libssl3t64
+      /usr/lib/*-linux-*/libssl.a:
+      /usr/lib/*-linux-*/libssl.so:  # Symlink to libssl.so.3 from libssl3t64
+
+  headers:
+    contents:
+      /usr/include/*-linux-*/openssl/*.h:
+      /usr/include/openssl/*.h:
+
+  pkgconfig:
+    contents:
+      /usr/lib/*-linux-*/pkgconfig/libcrypto.pc:
+      /usr/lib/*-linux-*/pkgconfig/libssl.pc:
+      /usr/lib/*-linux-*/pkgconfig/openssl.pc:
+
+  copyright:
+    essential:
+      libssl3t64_copyright:
+    contents:
+      /usr/share/doc/libssl-dev/copyright:  # Symlink to ../libssl3t64/copyright

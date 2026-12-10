@@ -1,0 +1,32 @@
+package: pkgconf
+
+essential:
+  pkgconf_copyright:
+
+slices:
+  bins:
+    essential:
+      pkgconf-bin_bins:
+    contents:
+      /usr/bin/pkg-config:  # Symlink to pkgconf
+      # the per-architecture names, which build systems such as ruby's mkmf
+      # call by default
+      /usr/bin/aarch64-linux-gnu-pkg-config: {arch: arm64}  # Symlink to pkgconf
+      /usr/bin/aarch64-linux-gnu-pkgconf: {arch: arm64}  # Symlink to pkgconf
+      /usr/bin/arm-linux-gnueabihf-pkg-config: {arch: armhf}  # Symlink to pkgconf
+      /usr/bin/arm-linux-gnueabihf-pkgconf: {arch: armhf}  # Symlink to pkgconf
+      /usr/bin/i386-linux-gnu-pkg-config: {arch: i386}  # Symlink to pkgconf
+      /usr/bin/i386-linux-gnu-pkgconf: {arch: i386}  # Symlink to pkgconf
+      /usr/bin/powerpc64le-linux-gnu-pkg-config: {arch: ppc64el}  # Symlink to pkgconf
+      /usr/bin/powerpc64le-linux-gnu-pkgconf: {arch: ppc64el}  # Symlink to pkgconf
+      /usr/bin/riscv64-linux-gnu-pkg-config: {arch: riscv64}  # Symlink to pkgconf
+      /usr/bin/riscv64-linux-gnu-pkgconf: {arch: riscv64}  # Symlink to pkgconf
+      /usr/bin/s390x-linux-gnu-pkg-config: {arch: s390x}  # Symlink to pkgconf
+      /usr/bin/s390x-linux-gnu-pkgconf: {arch: s390x}  # Symlink to pkgconf
+      /usr/bin/x86_64-linux-gnu-pkg-config: {arch: amd64}  # Symlink to pkgconf
+      /usr/bin/x86_64-linux-gnu-pkgconf: {arch: amd64}  # Symlink to pkgconf
+      /usr/share/pkgconfig/personality.d/*-linux-*.personality:
+
+  copyright:
+    contents:
+      /usr/share/doc/pkgconf/copyright:

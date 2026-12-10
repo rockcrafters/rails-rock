@@ -1,0 +1,24 @@
+package: libyaml-dev
+
+essential:
+  libyaml-dev_copyright:
+
+slices:
+  libs:
+    essential:
+      libyaml-0-2_libs:
+    contents:
+      /usr/lib/*-linux-*/libyaml.a:
+      /usr/lib/*-linux-*/libyaml.so:  # Symlink to libyaml-0.so.2.* from libyaml-0-2
+
+  headers:
+    contents:
+      /usr/include/yaml.h:
+
+  pkgconfig:
+    contents:
+      /usr/lib/*-linux-*/pkgconfig/yaml-0.1.pc:
+
+  copyright:
+    contents:
+      /usr/share/doc/libyaml-dev/copyright:

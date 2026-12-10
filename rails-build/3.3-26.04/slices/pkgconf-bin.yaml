@@ -1,0 +1,16 @@
+package: pkgconf-bin
+
+essential:
+  pkgconf-bin_copyright:
+
+slices:
+  bins:
+    essential:
+      libc6_libs:
+      libpkgconf7_libs:
+    contents:
+      /usr/bin/pkgconf:
+
+  copyright:
+    contents:
+      /usr/share/doc/pkgconf-bin/copyright:

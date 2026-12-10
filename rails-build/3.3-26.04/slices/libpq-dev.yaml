@@ -1,0 +1,26 @@
+package: libpq-dev
+
+essential:
+  libpq-dev_copyright:
+
+slices:
+  # without pg_config, a perl script. the pg gem falls back to pkg-config.
+  libs:
+    essential:
+      libpq5_libs:
+    contents:
+      /usr/lib/*-linux-*/libpq.so:  # Symlink to libpq.so.5.* from libpq5
+
+  headers:
+    contents:
+      /usr/include/postgresql/**:
+
+  pkgconfig:
+    essential:
+      libssl-dev_pkgconfig:
+    contents:
+      /usr/lib/*-linux-*/pkgconfig/libpq.pc:
+
+  copyright:
+    contents:
+      /usr/share/doc/libpq-dev/copyright:

@@ -1,0 +1,40 @@
+package: ruby-bundler
+
+essential:
+  ruby-bundler_copyright:
+
+slices:
+  bins:
+    essential:
+      coreutils_env:
+      ruby-bundler_libs:
+    contents:
+      /usr/bin/bundle:
+      /usr/bin/bundler:
+
+  # the bundler that /usr/bin/bundle runs. it shadows the older default copy
+  # in libruby3.3, the same way ruby-rubygems_libs shadows its rubygems.
+  libs:
+    essential:
+      ruby-rubygems_libs:
+      rubygems-integration_config:
+    contents:
+      /usr/share/rubygems-integration/all/gems/bundler-*/exe/*:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler.rb:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/*.rb:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/cli/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/compact_index_client/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/fetcher/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/installer/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/plugin/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/resolver/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/settings/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/source/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/templates/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/ui/**:
+      /usr/share/rubygems-integration/all/gems/bundler-*/lib/bundler/vendor/**:
+      /usr/share/rubygems-integration/all/specifications/bundler-*.gemspec:
+
+  copyright:
+    contents:
+      /usr/share/doc/ruby-bundler/copyright:

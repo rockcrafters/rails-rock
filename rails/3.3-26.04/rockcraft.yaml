@@ -1,0 +1,108 @@
+name: rails
+version: "3.3-26.04"
+
+title: rails-rock
+summary: Chiselled Ruby 3.3 runtime for Ruby on Rails apps
+description: |
+  bare-base rock to run a ruby on rails app built with its sibling, the
+  rails-build rock. it carries ruby 3.3, rubygems and bundler, and the
+  libraries rails apps commonly load at runtime: libpq, sqlite, jemalloc,
+  libyaml, openssl and the timezone data. it has no shell and no compiler.
+
+  copy a bundled app into /app and the rails service prepares the database
+  and serves it on port 3000. rails itself comes from the app's own
+  Gemfile.lock.
+license: Apache-2.0
+
+base: bare
+build-base: ubuntu@26.04
+run-user: _daemon_
+
+platforms:
+  amd64:
+  arm64:
+
+environment:
+  RAILS_ENV: production
+  BUNDLE_DEPLOYMENT: "1"
+  BUNDLE_PATH: /app/vendor/bundle
+  BUNDLE_WITHOUT: development:test
+  # use the bundler in the rock, not whatever version the lockfile names
+  BUNDLE_VERSION: system
+  # _daemon_ has no writable home
+  BUNDLE_USER_HOME: /tmp/bundler
+  LD_PRELOAD: /usr/local/lib/libjemalloc.so
+  # the gems these load are not in the rock
+  RUBYOPT: --disable-did_you_mean --disable-error_highlight --disable-syntax_suggest
+
+services:
+  rails:
+    override: replace
+    summary: rails server for the app in /app
+    command: /usr/local/bin/rails-serve
+    working-dir: /app
+    startup: enabled
+
+checks:
+  up:
+    override: replace
+    level: ready
+    period: 5s
+    threshold: 3
+    http:
+      url: http://127.0.0.1:3000/up
+
+parts:
+  # not every package the rock needs has slice definitions in chisel-releases
+  # yet. the missing ones live in slices/ and are laid over a checkout of the
+  # release, so the whole root file system comes from a single cut.
+  chisel:
+    plugin: nil
+    source: https://github.com/canonical/chisel-releases
+    source-type: git
+    source-branch: ubuntu-26.04
+    source-depth: 1
+    override-build: |
+      for definition in "${CRAFT_PROJECT_DIR}"/slices/*.yaml; do
+        name="$(basename "${definition}")"
+        if cmp -s "${definition}" "slices/${name}"; then
+          echo "slices/${name} is in chisel-releases as is, drop the vendored copy" >&2
+          exit 1
+        fi
+        cp "${definition}" slices/
+      done
+
+      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
+        --root "${CRAFT_PART_INSTALL}" \
+        base-files_base \
+        base-files_chisel \
+        base-files_release-info \
+        ca-certificates_data \
+        coreutils_env \
+        libjemalloc2_libs \
+        libpq5_libs \
+        libruby3.3_core \
+        libsqlite3-0_libs \
+        ruby-bundler_bins \
+        ruby_ruby \
+        tzdata_zoneinfo
+
+      # the same path on every architecture, for LD_PRELOAD
+      mkdir -p "${CRAFT_PART_INSTALL}/usr/local/lib"
+      ln -s "../../lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/libjemalloc.so.2" \
+        "${CRAFT_PART_INSTALL}/usr/local/lib/libjemalloc.so"
+
+  app:
+    plugin: dump
+    source: rootfs
+    source-type: local
+    override-build: |
+      craftctl default
+      mkdir -p "${CRAFT_PART_INSTALL}/app" "${CRAFT_PART_INSTALL}/tmp/bundler"
+    permissions:
+      - path: app
+        owner: 584792
+        group: 584792
+      - path: tmp/bundler
+        owner: 584792
+        group: 584792

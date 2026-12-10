@@ -1,0 +1,106 @@
+name: rails-build
+version: "3.3-26.04"
+
+title: rails-build-rock
+summary: Chiselled Ruby 3.3 toolchain to build Ruby on Rails apps
+description: |
+  bare-base rock for the build stage of a ruby on rails app. it carries ruby
+  3.3 with its headers, rubygems and bundler, gcc and make, pkg-config, git
+  and the headers of the libraries rails apps commonly link against: libpq,
+  libyaml, openssl and zlib. gems with native extensions build here against
+  the same debs the rails rock runs them on.
+
+  bash and coreutils make RUN steps work, and apt-get can add what else a
+  build needs.
+license: Apache-2.0
+
+base: bare
+build-base: ubuntu@26.04
+
+platforms:
+  amd64:
+  arm64:
+
+environment:
+  RAILS_ENV: production
+  BUNDLE_DEPLOYMENT: "1"
+  BUNDLE_PATH: /app/vendor/bundle
+  BUNDLE_WITHOUT: development:test
+  # use the bundler in the rock, not whatever version the lockfile names
+  BUNDLE_VERSION: system
+  # the build stage runs as root, as docker builds do
+  BUNDLE_SILENCE_ROOT_WARNING: "1"
+  # the gems these load are not in the rock
+  RUBYOPT: --disable-did_you_mean --disable-error_highlight --disable-syntax_suggest
+
+parts:
+  # not every package the rock needs has slice definitions in chisel-releases
+  # yet. the missing ones live in slices/ and are laid over a checkout of the
+  # release, so the whole root file system comes from a single cut.
+  chisel:
+    plugin: nil
+    source: https://github.com/canonical/chisel-releases
+    source-type: git
+    source-branch: ubuntu-26.04
+    source-depth: 1
+    override-build: |
+      for definition in "${CRAFT_PROJECT_DIR}"/slices/*.yaml; do
+        name="$(basename "${definition}")"
+        if cmp -s "${definition}" "slices/${name}"; then
+          echo "slices/${name} is in chisel-releases as is, drop the vendored copy" >&2
+          exit 1
+        fi
+        cp "${definition}" slices/
+      done
+
+      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
+        --root "${CRAFT_PART_INSTALL}" \
+        apt_apt-get \
+        base-files_base \
+        base-files_chisel \
+        base-files_release-info \
+        bash_bins \
+        binutils_archiver \
+        ca-certificates_data \
+        coreutils_bins \
+        dash_bins \
+        findutils_bins \
+        gcc_gcc \
+        git_bins \
+        git_http-support \
+        grep_bins \
+        gzip_bins \
+        libc6-dev_headers \
+        libc6-dev_libs \
+        libjemalloc2_libs \
+        libpq-dev_headers \
+        libpq-dev_libs \
+        libpq-dev_pkgconfig \
+        libruby3.3_core \
+        libsqlite3-0_libs \
+        libssl-dev_headers \
+        libssl-dev_libs \
+        libssl-dev_pkgconfig \
+        libyaml-dev_headers \
+        libyaml-dev_libs \
+        libyaml-dev_pkgconfig \
+        make_bins \
+        pkgconf_bins \
+        ruby-bundler_bins \
+        ruby-rubygems_bins \
+        ruby3.3-dev_headers \
+        ruby3.3-dev_libs \
+        ruby3.3-dev_pkgconfig \
+        ruby_ruby \
+        sed_bins \
+        tar_bins \
+        tzdata_zoneinfo \
+        zlib1g-dev_headers \
+        zlib1g-dev_libs
+
+    # craft-parts points the pkg-config files at its stage directory, for
+    # parts that build against them. the rock needs the real paths back.
+    override-prime: |
+      craftctl default
+      find "${CRAFT_PRIME}/usr/lib" -path '*/pkgconfig/*.pc' -type f \
+        -exec sed -i "s#${CRAFT_STAGE}##g" {} +

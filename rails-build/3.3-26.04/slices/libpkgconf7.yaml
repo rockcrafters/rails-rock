@@ -1,0 +1,15 @@
+package: libpkgconf7
+
+essential:
+  libpkgconf7_copyright:
+
+slices:
+  libs:
+    essential:
+      libc6_libs:
+    contents:
+      /usr/lib/*-linux-*/libpkgconf.so.7*:
+
+  copyright:
+    contents:
+      /usr/share/doc/libpkgconf7/copyright:
