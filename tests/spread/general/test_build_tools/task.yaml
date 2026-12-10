@@ -1,0 +1,2 @@
+summary: The rails-build rock has a working toolchain
+execute: bash -ex test_build_tools.sh

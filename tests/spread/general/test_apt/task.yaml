@@ -1,0 +1,2 @@
+summary: apt-get in rails-build adds what else a build needs
+execute: bash -ex test_apt.sh

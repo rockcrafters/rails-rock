@@ -1,0 +1,56 @@
+project: rails-rock
+
+path: /rails-rock
+
+exclude:
+  - .git
+  - .agents
+  - build
+  - examples/*/vendor/bundle
+  - examples/*/tmp
+  - examples/*/log
+  - tests/spread/tmp
+
+backends:
+  # spread-bread's docker backend: each system is an ubuntu container with
+  # docker and skopeo, sharing the host's docker daemon, so the tests run the
+  # rocks as its sibling containers.
+  craft-adhoc:
+    type: adhoc
+    allocate: source hack/spread_allocate.sh
+    discard: source hack/spread_discard.sh
+    systems:
+      - ubuntu-26.04-amd64:
+          password: bread
+      - ubuntu-26.04-arm64:
+          password: bread
+
+suites:
+  tests/spread/general/:
+    summary: General integration tests
+
+    environment:
+      SHARED_LIBRARIES: $SPREAD_PATH/tests/spread/lib
+      PATH: $PATH:$SHARED_LIBRARIES
+      TMPDIR: $SPREAD_PATH/tests/spread/tmp
+      RAILS_IMAGE: spread-test-rails
+      RAILS_BUILD_IMAGE: spread-test-rails-build
+
+    prepare: |
+      arch="$(dpkg --print-architecture)"
+      load() {
+        local rock="$1" image="$2"
+        if [ ! -f "$rock" ]; then
+          echo "no $rock, build it with make build" >&2
+          exit 1
+        fi
+        skopeo --insecure-policy copy "oci-archive:$rock" "docker-daemon:$image:latest"
+      }
+      load "$SPREAD_PATH/rails/3.3-26.04/rails_3.3-26.04_$arch.rock" "$RAILS_IMAGE"
+      load "$SPREAD_PATH/rails-build/3.3-26.04/rails-build_3.3-26.04_$arch.rock" "$RAILS_BUILD_IMAGE"
+      mkdir -p "$TMPDIR"
+
+    restore: |
+      docker image rm --force "$RAILS_IMAGE:latest" "$RAILS_BUILD_IMAGE:latest" || true
+
+kill-timeout: 1h

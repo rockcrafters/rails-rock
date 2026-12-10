@@ -1,0 +1,2 @@
+summary: Build the example app on both rocks and store and read back a note
+execute: bash -ex test_example_app.sh

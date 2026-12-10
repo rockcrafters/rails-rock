@@ -1,0 +1,2 @@
+summary: The rails service runs under pebble and its check goes up
+execute: bash -ex test_pebble.sh

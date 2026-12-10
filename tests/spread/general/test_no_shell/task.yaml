@@ -1,0 +1,2 @@
+summary: The rails rock has ruby and bundler but no shell or compiler
+execute: bash -ex test_no_shell.sh

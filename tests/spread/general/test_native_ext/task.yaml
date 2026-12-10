@@ -1,0 +1,2 @@
+summary: Gems with native extensions built in rails-build load in rails
+execute: bash -ex test_native_ext.sh
