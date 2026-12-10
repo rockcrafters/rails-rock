@@ -1,0 +1,2 @@
+summary: Build an app locked to another rails, which bundles its own
+execute: bash -ex test_byor.sh
