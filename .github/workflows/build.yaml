@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+jobs:
+  build-per-arch:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        rock: [rails, rails-build]
+        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build rock
+        uses: canonical/craft-actions/rockcraft/pack@main
+        with:
+          path: ${{ matrix.rock }}/${{ inputs.version }}
+          verbosity: brief
+
+      - name: Save rock as artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.rock }}_${{ inputs.version }}_${{ matrix.arch }}
+          path: ${{ matrix.rock }}/${{ inputs.version }}/${{ matrix.rock }}_${{ inputs.version }}_${{ matrix.arch }}.rock
+
+  build-multiarch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: build-per-arch
+    strategy:
+      matrix:
+        rock: [rails, rails-build]
+    steps:
+      # exact names, not a pattern: rails_* would also match rails-build_*.
+      - name: Download amd64 rock
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.rock }}_${{ inputs.version }}_amd64
+          path: artifacts
+
+      - name: Download arm64 rock
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.rock }}_${{ inputs.version }}_arm64
+          path: artifacts
+
+      - name: Create multiarch rock
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y buildah
+          ls -lha artifacts
+          buildah manifest create multiarch-rock
+          for arch in amd64 arm64; do
+            buildah manifest add --arch "$arch" multiarch-rock \
+              "oci-archive:artifacts/${{ matrix.rock }}_${{ inputs.version }}_${arch}.rock"
+          done
+          buildah manifest push --format oci --all \
+            multiarch-rock "oci-archive:${{ matrix.rock }}_${{ inputs.version }}.rock"
+
+      - name: Upload multiarch rock
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.rock }}_${{ inputs.version }}
+          path: ${{ matrix.rock }}_${{ inputs.version }}.rock

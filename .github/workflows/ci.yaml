@@ -1,0 +1,35 @@
+name: CI
+run-name: CI for ${{ github.ref }}
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - '3.3-26.04'
+    uses: ./.github/workflows/build.yaml
+    with:
+      version: ${{ matrix.version }}
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - '3.3-26.04'
+    uses: ./.github/workflows/test.yaml
+    with:
+      version: ${{ matrix.version }}
