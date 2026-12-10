@@ -8,30 +8,62 @@
 
 two chiselled [rocks](https://documentation.ubuntu.com/rockcraft/) to ship a [ruby on rails](https://rubyonrails.org/) app in a container, as the two stages of its Dockerfile:
 
-- `rails-build` -- ruby 3.3 with its headers, rubygems, bundler, gcc, make, pkg-config, git, apt-get, and the headers of libpq, libyaml, openssl and zlib. `bundle install` and `assets:precompile` run here.
-- `rails` -- ruby 3.3, rubygems, bundler, and the libraries rails apps load at runtime: libpq, sqlite, jemalloc, libyaml, openssl, the timezone data. no shell, no compiler. runs the app in `/app` as `_daemon_`.
+- `rails-build` -- everything in `rails`, plus the `rails`, `rake` and `puma` commands, ruby's headers, gcc, make, pkg-config, git, apt-get, and the headers of libpq, libyaml, openssl and zlib. `bundle install` and `assets:precompile` run here.
+- `rails` -- ruby 3.3, rubygems, bundler, rails 7.2 with puma, sqlite3, pg, bootsnap, propshaft, jbuilder and stimulus-rails, and the libraries they load: libpq, sqlite, libxml2, jemalloc, libyaml, openssl, the timezone data. no shell, no compiler. runs the app in `/app` as `_daemon_`.
 
-both come from the ubuntu 26.04 debs, so gems compiled in one load in the other. rails itself is not in either, it comes from the app's `Gemfile.lock`.
+both come from the ubuntu 26.04 debs, rails and its gems included, so gems compiled in one load in the other. an app locked to the archive's rails uses it from the rock. one locked to any other rails brings its own (see [which rails](#which-rails)).
 
 ```dockerfile
-FROM ghcr.io/rockcrafters/rails-rock/rails-build:3.3-26.04 AS build
+FROM ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 AS build
 WORKDIR /app
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 COPY . .
-RUN SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
+RUN bin/rails assets:precompile
 
-FROM ghcr.io/rockcrafters/rails-rock/rails:3.3-26.04
+FROM ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 COPY --from=build --chown=584792:584792 /app /app
 ```
 
 ```shell
 docker build -t my-app .
-docker run -d -p 3000:3000 -e SECRET_KEY_BASE="$(openssl rand -hex 64)" my-app
+docker run -d -p 3000:3000 -e SECRET_KEY_BASE my-app
 curl -fsS http://localhost:3000/up
 ```
 
-[examples/hello](examples/hello) is a whole app built this way.
+the image carries no secrets: `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`) comes from the environment at run time, from wherever the deployment keeps its secrets. `assets:precompile` needs none for an app rails generates. if an app's initializers read one at build time, hand it over as a build secret, which stays out of the image's layers, rather than as a build arg, an `ENV` or a dummy value:
+
+```dockerfile
+RUN --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE bin/rails assets:precompile
+```
+
+```shell
+docker build --secret id=SECRET_KEY_BASE -t my-app .
+```
+
+[examples/hello](examples/hello) is a whole app built this way, on the archive's rails. [examples/byor](examples/byor) is the same app on rails 8.1.
+
+## which rails
+
+bundler uses an installed gem when it is the exact version the `Gemfile.lock` names, and installs the rest into the app's `vendor/gems`. so the lockfile decides:
+
+- **the archive's rails** -- locked to rails 7.2.3 and the other gems the rocks carry, the app bundles only what the archive lacks. those gems get ubuntu's security updates through the rock.
+- **your own rails** -- locked to any other version, e.g. a rails 8 app, the app bundles all of rails itself. the archive's copy sits unused in the rock.
+
+a new app starts on the archive's rails from the build rock:
+
+```shell
+docker run --rm -v "$PWD:/src" -w /src -e BUNDLE_FROZEN=0 -e BUNDLE_FORCE_RUBY_PLATFORM=1 \
+    --entrypoint /usr/bin/bash ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 -c \
+    'rails new my-app --skip-bundle --asset-pipeline=propshaft && cd my-app && bundle install --prefer-local'
+```
+
+- `--prefer-local` makes the resolve take installed gems over newer ones from rubygems.org.
+- `BUNDLE_FORCE_RUBY_PLATFORM` locks the `ruby` platform only, so the archive's native gems (nokogiri, sqlite3, pg, puma, ...) win over the precompiled ones on rubygems.org.
+- the archive has no sprockets-rails, so `--asset-pipeline=propshaft`. importmap-rails and turbo-rails are not in the archive either and get bundled into the app. `--minimal` leaves them out.
+- the generated `config/database.yml` has no production path for sqlite. set one under `storage/`, as [examples/hello](examples/hello) does.
+
+an existing app moves over the same way: pin `gem "rails", "~> 7.2.3"`, drop its `Gemfile.lock`, and run the same `docker run` from the app's directory with only `bundle install --prefer-local` after `-c`. the `BUNDLE_FROZEN=0` there is what lets bundler write a new lockfile.
 
 ## running
 
@@ -56,9 +88,9 @@ docker run --rm --workdir /app --entrypoint /usr/bin/bundle my-app exec rails --
 
 ## building
 
-`bundle install` runs with `BUNDLE_DEPLOYMENT=1`, `BUNDLE_PATH=/app/vendor/bundle` and `BUNDLE_WITHOUT=development:test` already set in both rocks, and `BUNDLE_VERSION=system` keeps the bundler in the rock in place of the one the lockfile names.
+`bundle install` runs with `BUNDLE_FROZEN=1` and `BUNDLE_WITHOUT=development:test` already set in both rocks, and `BUNDLE_VERSION=system` keeps the bundler in the rock in place of the one the lockfile names. `GEM_HOME=/app/vendor/gems` puts what bundler installs inside the app, and `GEM_PATH` keeps the archive's gems after it.
 
-a gem that needs a library the build rock lacks can `apt-get install` its `-dev` package in the build stage. the `rails` rock has to carry the runtime half of it too, which today means libpq, sqlite, libyaml, openssl and zlib. mysql2 (libmariadb) or image_processing (libvips) do not run there yet.
+a gem that needs a library the build rock lacks can `apt-get install` its `-dev` package in the build stage. the `rails` rock has to carry the runtime half of it too, which today means libpq, sqlite, libxml2, libxslt, libyaml, openssl and zlib. mysql2 (libmariadb) or image_processing (libvips) do not run there yet.
 
 ## developing
 
