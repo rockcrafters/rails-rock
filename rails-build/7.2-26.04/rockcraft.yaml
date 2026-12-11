@@ -26,7 +26,8 @@ environment:
   GEM_HOME: /app/vendor/gems
   GEM_PATH: "/app/vendor/gems:"
   BUNDLE_SILENCE_ROOT_WARNING: "1"
-  # rails new reads its archive defaults from ~/.railsrc
+  # no /etc/passwd in the rock, so HOME would be /. `rails new` reads its
+  # archive-only defaults from ~/.railsrc
   HOME: /root
   RUBYOPT: >
     --disable-did_you_mean
