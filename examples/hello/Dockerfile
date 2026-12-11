@@ -6,7 +6,7 @@ ARG BASE=ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 FROM ${BUILD} AS build
 WORKDIR /app
 COPY Gemfile Gemfile.lock ./
-RUN bundle install
+RUN bundle install --local
 COPY . .
 RUN bin/rails assets:precompile
 
