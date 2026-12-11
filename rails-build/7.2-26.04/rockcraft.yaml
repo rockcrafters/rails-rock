@@ -42,6 +42,7 @@ parts:
     source-branch: ubuntu-26.04
     source-depth: 1
     override-build: |
+      # check that the local slices are not upstreamed already
       for definition in "${CRAFT_PROJECT_DIR}"/slices/*.yaml; do
         name="$(basename "${definition}")"
         if cmp -s "${definition}" "slices/${name}"; then
@@ -51,75 +52,129 @@ parts:
         cp "${definition}" slices/
       done
 
-      # the same as the rails rock
-      runtime_slices=(
-        base-files_base \
-        base-files_chisel \
-        base-files_release-info \
-        ca-certificates_data \
-        coreutils_env \
-        libjemalloc2_libs \
-        libpq5_libs \
-        libruby3.3_core \
-        libsqlite3-0_libs \
-        puma_rubygems \
-        ruby-bootsnap_rubygems \
-        ruby-jbuilder_rubygems \
-        ruby-pg_rubygems \
-        ruby-propshaft_rubygems \
-        ruby-rails_rubygems \
-        ruby-sqlite3_rubygems \
-        ruby_ruby \
+      slices=()
+
+      ## RUNTIME
+      # the same slices as in the runtime rails rock
+
+      slices+=(
+        base-files_base
+        base-files_chisel
+        base-files_release-info
+        ca-certificates_data
         tzdata_zoneinfo
       )
 
-      build_slices=(
-        apt_apt-get \
-        bash_bins \
-        binutils_archiver \
-        coreutils_bins \
-        dash_bins \
-        findutils_bins \
-        gcc_gcc \
-        git_bins \
-        git_http-support \
-        grep_bins \
-        gzip_bins \
-        libc6-dev_headers \
-        libc6-dev_libs \
-        libpq-dev_headers \
-        libpq-dev_libs \
-        libpq-dev_pkgconfig \
-        libssl-dev_headers \
-        libssl-dev_libs \
-        libssl-dev_pkgconfig \
-        libyaml-dev_headers \
-        libyaml-dev_libs \
-        libyaml-dev_pkgconfig \
-        make_bins \
-        pkgconf_bins \
-        puma_bins \
-        rake_bins \
-        ruby-bundler_bins \
-        ruby-railties_bins \
-        ruby-rubygems_bins \
-        ruby3.3-dev_headers \
-        ruby3.3-dev_libs \
-        ruby3.3-dev_pkgconfig \
-        sed_bins \
-        tar_bins \
-        zlib1g-dev_headers \
+      # ruby and its standard library
+      slices+=(
+        libruby3.3_core
+        ruby_ruby
+      )
+
+      # rails as well as the gems rails wants which are in the archive
+      slices+=(
+        puma_rubygems
+        ruby-bootsnap_rubygems
+        ruby-jbuilder_rubygems
+        ruby-rails_rubygems
+      )
+
+      # propshaft instead of sprockets-rails since propshaft is in the archive
+      # and newer rails (8+) already default to it
+      slices+=(ruby-propshaft_rubygems)
+
+      # postgres or sqlite backing
+      slices+=(
+        ruby-pg_rubygems
+        libpq5_libs
+        ruby-sqlite3_rubygems
+        libsqlite3-0_libs
+      )
+
+      # jemalloc
+      slices+=(libjemalloc2_libs)
+
+      # the binstubs rails generates start with #!/usr/bin/env ruby
+      slices+=(coreutils_env)
+
+      ## BUILD
+
+      # common tools
+      slices+=(
+        bash_bins
+        coreutils_bins
+        dash_bins
+        findutils_bins
+        grep_bins
+        gzip_bins
+        sed_bins
+        tar_bins
+      )
+
+      # C toolchain for native extensions. When gem/bundle compile a native gem,
+      # they use Ruby's Makefile generator (mkmf) which uses pkg-config.
+      slices+=(
+        binutils_archiver
+        gcc_gcc
+        libc6-dev_headers
+        libc6-dev_libs
+        make_bins
+        pkgconf_bins
+      )
+
+      # ruby's dev libs for native extensions
+      slices+=(
+        ruby3.3-dev_headers
+        ruby3.3-dev_libs
+        ruby3.3-dev_pkgconfig
+      )
+
+      # dev libs for what is in the rock:
+      # libpq - pg
+      # libyaml - psych
+      # openssl - openssl, puma
+      # zlib - nokogiri
+      slices+=(
+        libpq-dev_headers
+        libpq-dev_libs
+        libpq-dev_pkgconfig
+        libssl-dev_headers
+        libssl-dev_libs
+        libssl-dev_pkgconfig
+        libyaml-dev_headers
+        libyaml-dev_libs
+        libyaml-dev_pkgconfig
+        zlib1g-dev_headers
         zlib1g-dev_libs
       )
 
-      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
-        --root "${CRAFT_PART_INSTALL}" "${runtime_slices[@]}" "${build_slices[@]}"
+      # the bundle, gem, rails, rake and puma cli
+      slices+=(
+        puma_bins
+        rake_bins
+        ruby-bundler_bins
+        ruby-railties_bins
+        ruby-rubygems_bins
+      )
 
-    # craft-parts rewrites pkg-config prefixes to CRAFT_STAGE, so undo that
+      # some gems declare git sources
+      # also `rails new` calls git
+      slices+=(
+        git_bins
+        git_http-support
+      )
+
+      slices+=(apt_apt-get)
+
+      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
+        --root "${CRAFT_PART_INSTALL}" "${slices[@]}"
+
+    # workaround for craft-parts pkgconfig rewrite bug
+    # https://github.com/canonical/craft-parts/issues/1754
     override-prime: |
       craftctl default
       find "${CRAFT_PRIME}/usr/lib" -path '*/pkgconfig/*.pc' -type f \
-        -exec sed -i "s#${CRAFT_STAGE}##g" {} +
+        | xargs -r sed -i "s|${CRAFT_STAGE}||g"
 
   rails-new:
     plugin: dump
