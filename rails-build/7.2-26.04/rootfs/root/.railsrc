@@ -1,0 +1,10 @@
+--skip-bundle
+--skip-docker
+--asset-pipeline=propshaft
+--skip-javascript
+--skip-active-storage
+--skip-system-test
+--skip-dev-gems
+--skip-brakeman
+--skip-rubocop
+--template=/usr/local/share/rails-build/archive.rb

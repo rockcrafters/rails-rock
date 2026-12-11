@@ -4,14 +4,9 @@ version: "7.2-26.04"
 title: rails-rock
 summary: Chiselled Ruby on Rails 7.2 runtime from the Ubuntu archive
 description: |
-  bare-base runtime rock for ruby on rails apps built with rails-build. it
-  includes ruby 3.3 and rails 7.2 from the ubuntu archive, along with puma,
-  sqlite3, pg, bootsnap, propshaft, jbuilder, stimulus-rails and their runtime
-  libraries. no shell and no compiler.
-
-  copy a bundled app into /app and the rails service prepares the database and
-  serves it on port 3000. apps locked to the archive's gems use them from the
-  rock. apps locked to another rails version bundle their own in /app.
+  Hardened runtime rock for ruby on rails apps. It contains ruby and rails from
+  the ubuntu archive, along with all the default rails dependencies which exist
+  in the archive. A pre-bundled /app is launched and served as a pebble service.
 license: Apache-2.0
 
 base: bare
@@ -28,13 +23,17 @@ environment:
   BUNDLE_WITHOUT: development:test
   BUNDLE_VERSION: system
   GEM_HOME: /app/vendor/gems
-  # the trailing colon keeps rubygems' default path, the archive's gems, last
+  # gems are looked up in /app/vendor/gems first. the empty entry after the
+  # trailing colon stands for rubygems' default path, where the archive's
+  # gems live (/usr/share/rubygems-integration, ...), so those come second
   GEM_PATH: "/app/vendor/gems:"
   # _daemon_ has no writable home
   BUNDLE_USER_HOME: /tmp/bundler
   LD_PRELOAD: /usr/local/lib/libjemalloc.so
-  # these default gems are not included in the rock
-  RUBYOPT: --disable-did_you_mean --disable-error_highlight --disable-syntax_suggest
+  RUBYOPT: >
+    --disable-did_you_mean
+    --disable-error_highlight
+    --disable-syntax_suggest
 
 services:
   rails:
@@ -70,8 +69,7 @@ parts:
         cp "${definition}" slices/
       done
 
-      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
-        --root "${CRAFT_PART_INSTALL}" \
+      runtime_slices=(
         base-files_base \
         base-files_chisel \
         base-files_release-info \
@@ -89,9 +87,12 @@ parts:
         ruby-propshaft_rubygems \
         ruby-rails_rubygems \
         ruby-sqlite3_rubygems \
-        ruby-stimulus-rails_rubygems \
         ruby_ruby \
         tzdata_zoneinfo
+      )
+
+      chisel cut --release ./ --arch "${CRAFT_ARCH_BUILD_FOR}" \
+        --root "${CRAFT_PART_INSTALL}" "${runtime_slices[@]}"
 
       # fixed path across architectures for LD_PRELOAD
       mkdir -p "${CRAFT_PART_INSTALL}/usr/local/lib"

@@ -1,7 +1,7 @@
 #!/usr/bin/ruby
 # frozen_string_literal: true
 
-# pebble service entrypoint, in ruby because the rock has no shell
+# pebble service entrypoint serving the app
 
 Dir.chdir(ENV.fetch('RAILS_ROOT', '/app'))
 
