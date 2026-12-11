@@ -26,9 +26,9 @@ FROM ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 COPY --from=build --chown=584792:584792 /app /app
 ```
 
-## the troley problem
+## the trolley problem
 
-when building ruby the lockfile of your app decides whihc gems to run. any gems which match the ones already installed will be uses, and the rest will be installed into `vendor/gems`. if you want to use rails from this rock, your lockfile must lock to rails matching the verion in the rock.
+when building ruby the lockfile of your app decides which gems to run. any gems which match the ones already installed will be used, and the rest will be installed into `vendor/gems`. if you want to use rails from this rock, your lockfile must lock to rails matching the version in the rock.
 
 to migrate an existing app, pin `gem "rails", "~> 7.2.3"`, remove `Gemfile.lock`, and lock it against the rock from the app directory:
 
