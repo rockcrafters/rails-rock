@@ -22,3 +22,31 @@ end
 # archive's native gems over rubygems.org's precompiled ones
 run "bundle lock --local", abort_on_failure: true,
   env: { "BUNDLE_FROZEN" => "0", "BUNDLE_FORCE_RUBY_PLATFORM" => "1" }
+
+# build on the rocks. --local keeps bundle install off rubygems.org, drop it to
+# fetch gems the archive does not have
+create_file "Dockerfile", <<~DOCKERFILE
+  FROM ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 AS build
+  WORKDIR /app
+  COPY Gemfile Gemfile.lock ./
+  RUN bundle install --local
+  COPY . .
+  RUN bin/rails assets:precompile
+
+  FROM ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
+  COPY --from=build --chown=584792:584792 /app /app
+DOCKERFILE
+
+create_file ".dockerignore", <<~DOCKERIGNORE
+  /.git
+  /.bundle
+  /config/master.key
+  /log/*
+  /storage/*
+  /tmp/*
+  /vendor/bundle
+  /vendor/gems
+DOCKERIGNORE
+
+# where bundler installs the gems the archive does not have
+append_to_file ".gitignore", "/vendor/gems\n"
