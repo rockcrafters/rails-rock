@@ -3,15 +3,16 @@
 [![CI](https://github.com/rockcrafters/rails-rock/actions/workflows/ci.yaml/badge.svg)](https://github.com/rockcrafters/rails-rock/actions/workflows/ci.yaml)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/)
 [![rocks](https://img.shields.io/badge/%F0%9F%AA%A8-rocks-E95420)](https://documentation.ubuntu.com/rockcraft/)
+
 [![ghcr rails](https://img.shields.io/badge/ghcr-rails-blue?logo=docker)](https://github.com/rockcrafters/rails-rock/pkgs/container/rails-rock%2Frails)
 [![ghcr rails-build](https://img.shields.io/badge/ghcr-rails--build-blue?logo=docker)](https://github.com/rockcrafters/rails-rock/pkgs/container/rails-rock%2Frails-build)
 
-two chiselled [rocks](https://documentation.ubuntu.com/rockcraft/) for shipping a [ruby on rails](https://rubyonrails.org/) app in a multi-stage Dockerfile:
+hardened [ruby on rails](https://rubyonrails.org/) [rocks](https://documentation.ubuntu.com/rockcraft/) for building and deploying a rails app.
 
-- `rails-build` -- everything in `rails`, plus the `rails`, `rake` and `puma` commands, gcc, make, pkg-config, git, apt-get, and headers for ruby, libpq, libyaml, openssl and zlib. this is where `bundle install` and `assets:precompile` run.
-- `rails` -- ruby 3.3, rubygems, bundler, and rails 7.2 with puma, sqlite3, pg, bootsnap, propshaft and jbuilder, along with their runtime libraries (libpq, sqlite, libxml2, jemalloc, libyaml, openssl and tzdata). no shell and no compiler. runs the app in `/app` as `_daemon_`.
+- `rails` -- ruby 3.3 and rails 7.2 with puma, sqlite3, pg, bootsnap, *propshaft* and jbuilder. runs the app in `/app`.
+- `rails-build` -- `rails` + C toolchain, make, pkg-config, git, apt, and headers for ruby, and included libs. run your `bundle install` and `assets:precompile` here.
 
-both rocks are built from ubuntu 26.04 debs, including rails and its gems, so native extensions compiled in `rails-build` work in `rails`. apps locked to the archive's rails version use the gems already in the rock. apps locked to another version bundle their own (see [which rails](#which-rails)).
+this is an example of how you could use these rocks:
 
 ```dockerfile
 FROM ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 AS build
@@ -25,23 +26,16 @@ FROM ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 COPY --from=build --chown=584792:584792 /app /app
 ```
 
-```shell
-docker build -t my-app .
-docker run -d -p 3000:3000 -e SECRET_KEY_BASE my-app
-curl -fsS http://localhost:3000/up
-```
-
-the image carries no secrets. pass `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`) at runtime from your deployment environment. an app made with the defaults below needs neither during `assets:precompile`. rails 7.2's active storage reads the secret at boot, so an app that uses it, or whose own initializers read one, has to get it at build time. pass it as a build secret instead of a build arg, `ENV` or dummy value so it stays out of the image layers:
-
-```dockerfile
-RUN --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE bin/rails assets:precompile
-```
-
-```shell
-docker build --secret id=SECRET_KEY_BASE -t my-app .
-```
-
-see [examples/hello](examples/hello) for a complete app using the archive's rails, and [examples/byor](examples/byor) for the same app on rails 8.1.
+> [!WARNING]
+> rails 7.2 might need storage secrets at build time. do *not* use build args or `ENV` for secrets. instead use build secrets.
+>
+> ```dockerfile
+> RUN --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE bin/rails assets:precompile
+> ```
+>
+> ```shell
+> docker build --secret id=SECRET_KEY_BASE -t my-app .
+> ```
 
 ## which rails
 
@@ -50,21 +44,15 @@ bundler reuses any installed gem whose version matches `Gemfile.lock` and instal
 - **the archive's rails** -- lock to rails 7.2.3 and the other gems in the rock. every gem comes from the ubuntu archive and gets its security updates through the rock.
 - **your own rails** -- lock to any other version (e.g. rails 8) and the app bundles rails itself from rubygems.org. the archive's copy stays unused in the rock.
 
-the archive's rails is the default. `bundle install --local` in the Dockerfile never reaches rubygems.org and fails, naming the gems, if the lock needs one the rock lacks. drop `--local` to opt in to fetching them, as [examples/byor](examples/byor) does.
+the archive's rails is the default. `bundle install --local` in the Dockerfile never reaches rubygems.org and fails, naming the gems, if the lock needs one the rock lacks. drop `--local` to opt in to fetching them.
 
-to create a new app using the archive's rails:
-
-```shell
-docker run --rm -v "$PWD:/src" -w /src --entrypoint /usr/bin/rails \
-    ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 new my-app
-```
-
-`rails new` in `rails-build` reads its defaults from `/root/.railsrc`, so the app needs nothing the archive does not have, and it locks without the network:
+`rails new` in `rails-build`, as at the top, reads its defaults from `/root/.railsrc`, so the app needs nothing the archive does not have, and it locks without the network:
 
 - `--asset-pipeline=propshaft` since sprockets-rails is not in the archive.
 - `--skip-javascript` since importmap-rails and turbo-rails are not in the archive either.
 - `--skip-active-storage`, so `assets:precompile` needs no secret. this also skips action text and action mailbox.
 - `--skip-system-test`, `--skip-dev-gems`, `--skip-brakeman` and `--skip-rubocop` for the development and test gems the archive or the rock lacks.
+- `--skip-docker`, since the template writes a Dockerfile for the rocks instead, with a `.dockerignore`, and adds `/vendor/gems` to `.gitignore`.
 - a template that drops the `debug` gem, exempts `/up` from `force_ssl`'s https redirect so the pebble check reaches it, sets the production sqlite path under `storage/`, and runs `bundle lock --local` for the `ruby` platform, so the lock is portable across architectures and picks the archive's native gems.
 
 flags on the command line win over the rc file, e.g. `rails new my-app --no-skip-active-storage`. `rails new --no-rc` gives stock rails, with gems from rubygems.org.
