@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# rails carries a ruby runtime and nothing to build or script with.
 
 source common.sh
 

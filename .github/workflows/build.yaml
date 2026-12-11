@@ -46,7 +46,7 @@ jobs:
       matrix:
         rock: [rails, rails-build]
     steps:
-      # exact names, not a pattern: rails_* would also match rails-build_*.
+      # exact names so rails_* does not also match rails-build_*
       - name: Download amd64 rock
         uses: actions/download-artifact@v8
         with:

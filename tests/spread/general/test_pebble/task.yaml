@@ -1,2 +1,2 @@
-summary: The rails service runs under pebble and its check goes up
+summary: The rails service runs under pebble and passes its readiness check
 execute: bash -ex test_pebble.sh

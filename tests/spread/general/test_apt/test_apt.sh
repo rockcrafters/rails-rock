@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# a build that needs a library the rock does not carry can apt-get it.
 
 source common.sh
 

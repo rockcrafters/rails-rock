@@ -4,16 +4,14 @@ version: "7.2-26.04"
 title: rails-build-rock
 summary: Chiselled Ruby on Rails 7.2 toolchain from the Ubuntu archive
 description: |
-  bare-base rock for the build stage of a ruby on rails app. it carries the
-  rails rock's ruby 3.3 and rails 7.2 gems from the ubuntu archive, with the
-  rails, rake and puma commands to start a new app, plus ruby's headers,
-  rubygems and bundler, gcc and make, pkg-config, git and the headers of the
-  libraries rails apps commonly link against: libpq, libyaml, openssl and
-  zlib. gems with native extensions build here against the same debs the
-  rails rock runs them on.
+  bare-base build rock for ruby on rails apps. it includes the same ruby 3.3
+  and rails 7.2 gems from the ubuntu archive as the rails rock, plus the
+  rails, rake and puma commands, gcc, make, pkg-config, git, and headers for
+  ruby, libpq, libyaml, openssl and zlib. native extensions compiled here
+  link against the same debs that the rails rock ships.
 
-  bash and coreutils make RUN steps work, and apt-get can add what else a
-  build needs.
+  includes bash and coreutils for Dockerfile RUN steps, plus apt-get for
+  extra build dependencies.
 license: Apache-2.0
 
 base: bare
@@ -27,21 +25,13 @@ environment:
   RAILS_ENV: production
   BUNDLE_FROZEN: "1"
   BUNDLE_WITHOUT: development:test
-  # use the bundler in the rock, not whatever version the lockfile names
   BUNDLE_VERSION: system
-  # gems the archive does not have are bundled into the app. the trailing
-  # colon keeps rubygems' default path, with the archive's gems, after it.
   GEM_HOME: /app/vendor/gems
   GEM_PATH: "/app/vendor/gems:"
-  # the build stage runs as root, as docker builds do
   BUNDLE_SILENCE_ROOT_WARNING: "1"
-  # the gems these load are not in the rock
   RUBYOPT: --disable-did_you_mean --disable-error_highlight --disable-syntax_suggest
 
 parts:
-  # not every package the rock needs has slice definitions in chisel-releases
-  # yet. the missing ones live in slices/ and are laid over a checkout of the
-  # release, so the whole root file system comes from a single cut.
   chisel:
     plugin: nil
     source: https://github.com/canonical/chisel-releases
@@ -113,8 +103,7 @@ parts:
         zlib1g-dev_headers \
         zlib1g-dev_libs
 
-    # craft-parts points the pkg-config files at its stage directory, for
-    # parts that build against them. the rock needs the real paths back.
+    # craft-parts rewrites pkg-config prefixes to CRAFT_STAGE, so undo that
     override-prime: |
       craftctl default
       find "${CRAFT_PRIME}/usr/lib" -path '*/pkgconfig/*.pc' -type f \

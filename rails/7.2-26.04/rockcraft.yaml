@@ -4,15 +4,14 @@ version: "7.2-26.04"
 title: rails-rock
 summary: Chiselled Ruby on Rails 7.2 runtime from the Ubuntu archive
 description: |
-  bare-base rock to run a ruby on rails app built with its sibling, the
-  rails-build rock. it carries ruby 3.3 and rails 7.2 from the ubuntu
-  archive, with puma, sqlite3, pg, bootsnap, propshaft, jbuilder and
-  stimulus-rails, and the libraries those load. it has no shell and no
-  compiler.
+  bare-base runtime rock for ruby on rails apps built with rails-build. it
+  includes ruby 3.3 and rails 7.2 from the ubuntu archive, along with puma,
+  sqlite3, pg, bootsnap, propshaft, jbuilder, stimulus-rails and their runtime
+  libraries. no shell and no compiler.
 
-  copy a bundled app into /app and the rails service prepares the database
-  and serves it on port 3000. an app locked to the archive's gems uses them
-  as they are. one locked to another rails brings its own in /app.
+  copy a bundled app into /app and the rails service prepares the database and
+  serves it on port 3000. apps locked to the archive's gems use them from the
+  rock. apps locked to another rails version bundle their own in /app.
 license: Apache-2.0
 
 base: bare
@@ -27,16 +26,14 @@ environment:
   RAILS_ENV: production
   BUNDLE_FROZEN: "1"
   BUNDLE_WITHOUT: development:test
-  # use the bundler in the rock, not whatever version the lockfile names
   BUNDLE_VERSION: system
-  # gems the archive does not have are bundled into the app. the trailing
-  # colon keeps rubygems' default path, with the archive's gems, after it.
   GEM_HOME: /app/vendor/gems
+  # the trailing colon keeps rubygems' default path, the archive's gems, last
   GEM_PATH: "/app/vendor/gems:"
   # _daemon_ has no writable home
   BUNDLE_USER_HOME: /tmp/bundler
   LD_PRELOAD: /usr/local/lib/libjemalloc.so
-  # the gems these load are not in the rock
+  # these default gems are not included in the rock
   RUBYOPT: --disable-did_you_mean --disable-error_highlight --disable-syntax_suggest
 
 services:
@@ -57,9 +54,6 @@ checks:
       url: http://127.0.0.1:3000/up
 
 parts:
-  # not every package the rock needs has slice definitions in chisel-releases
-  # yet. the missing ones live in slices/ and are laid over a checkout of the
-  # release, so the whole root file system comes from a single cut.
   chisel:
     plugin: nil
     source: https://github.com/canonical/chisel-releases
@@ -99,7 +93,7 @@ parts:
         ruby_ruby \
         tzdata_zoneinfo
 
-      # the same path on every architecture, for LD_PRELOAD
+      # fixed path across architectures for LD_PRELOAD
       mkdir -p "${CRAFT_PART_INSTALL}/usr/local/lib"
       ln -s "../../lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/libjemalloc.so.2" \
         "${CRAFT_PART_INSTALL}/usr/local/lib/libjemalloc.so"

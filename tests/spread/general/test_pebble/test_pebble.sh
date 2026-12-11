@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# pebble starts the rails service as _daemon_ and the up check reports ready.
 
 source common.sh
 

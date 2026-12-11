@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# gems with c extensions, some forced to build from source, compile in
-# rails-build and load in rails, whose ruby and libraries are the same debs.
 
 source common.sh
 

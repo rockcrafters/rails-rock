@@ -1,9 +1,7 @@
 #!/usr/bin/ruby
 # frozen_string_literal: true
 
-# what the rails service runs. there is no shell in the rock, so this stands in
-# for the bin/docker-entrypoint rails generates: prepare the database when the
-# app has one, then become the server.
+# pebble service entrypoint, in ruby because the rock has no shell
 
 Dir.chdir(ENV.fetch('RAILS_ROOT', '/app'))
 

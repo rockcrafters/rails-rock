@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# an app locked to a rails the archive does not have brings its own: bundler
-# installs it into the app, next to the archive's rails in the rock.
 
 source common.sh
 

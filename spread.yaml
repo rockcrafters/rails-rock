@@ -13,9 +13,6 @@ exclude:
   - tests/spread/tmp
 
 backends:
-  # spread-bread's docker backend: each system is an ubuntu container with
-  # docker and skopeo, sharing the host's docker daemon, so the tests run the
-  # rocks as its sibling containers.
   craft-adhoc:
     type: adhoc
     allocate: source hack/spread_allocate.sh

@@ -24,7 +24,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      # the two rocks are tested as a pair: apps build on one and run on the other.
       - name: Download ${{ matrix.arch }} rails rock
         uses: actions/download-artifact@v8
         with:

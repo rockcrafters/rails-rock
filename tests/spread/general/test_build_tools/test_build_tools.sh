@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# rails-build compiles and links c against ruby and the libraries rails gems
-# use, finds them through the pkg-config name mkmf calls, and runs the tools
-# bundler shells out to.
 
 source common.sh
 

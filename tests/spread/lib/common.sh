@@ -1,7 +1,5 @@
-# Set bash options
 set -eux
 
-# build_app <tag> <dir> -- builds a rails app on the two rocks under test.
 function build_app() {
     docker build \
         --build-arg "BUILD=$RAILS_BUILD_IMAGE:latest" \
@@ -9,9 +7,7 @@ function build_app() {
         --tag "$1" "$2"
 }
 
-# launch <name> <image> [docker run args...] -- prints the container's bridge
-# ip. the tests share the host's docker daemon, so the app is a sibling
-# container and is reached by that ip, not through a published port.
+# prints the bridge ip, how sibling containers reach the app
 function launch() {
     local name="$1" image="$2"
     shift 2
@@ -22,7 +18,7 @@ function launch() {
     docker inspect "$name" --format '{{.NetworkSettings.Networks.bridge.IPAddress}}'
 }
 
-# the app logs through pebble, so `docker logs` only has pebble's own lines.
+# app output goes through pebble, so docker logs only shows pebble itself
 function remove() {
     docker exec "$1" pebble logs -n 50 2>&1 || docker logs "$1" 2>&1 | tail -50 || true
     docker rm --force "$1" &>/dev/null || true

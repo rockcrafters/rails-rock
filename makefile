@@ -31,7 +31,6 @@ BUILD_SRCS := $(shell find rails-build/$(VERSION) -type f -not -name '*.rock')
 .PHONY: build
 build: $(RAILS_ROCK) $(BUILD_ROCK)  ## Pack both rocks for the native arch (narrow via VERSION=..)
 
-# rockcraft is linux-only. a mac can still `make test` against prebuilt rocks.
 $(RAILS_ROCK): $(RAILS_SRCS) makefile
 	@[ "$$(uname -s)" = Linux ] || { \
 		echo "packing needs linux: rockcraft is linux-only" >&2 ; exit 1 ; }

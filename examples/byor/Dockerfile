@@ -1,7 +1,5 @@
 # syntax=docker/dockerfile:1
 
-# BUILD and BASE default to the published rocks. the tests point them at the
-# locally built ones.
 ARG BUILD=ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04
 ARG BASE=ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 

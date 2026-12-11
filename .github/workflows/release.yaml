@@ -29,8 +29,7 @@ jobs:
     with:
       version: ${{ matrix.version }}
 
-  # both rocks go out from one run, so a rails-build tag never names gems
-  # built against a different rails tag.
+  # publish both rocks together so rails and rails-build always match
   publish-ghcr:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -45,8 +44,7 @@ jobs:
       packages: write
 
     steps:
-      # exact name (not a pattern) so only the multiarch oci-archive lands,
-      # not the per-arch artefacts.
+      # exact name so only the multiarch archive is downloaded
       - name: Download multiarch rock
         uses: actions/download-artifact@v8
         with:
