@@ -1,0 +1,2 @@
+summary: A new app from the archive defaults locks and builds with no network
+execute: bash -ex test_rails_new.sh
