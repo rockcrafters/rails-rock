@@ -5,7 +5,6 @@ path: /rails-rock
 exclude:
   - .git
   - .agents
-  - build
   - tests/spread/tmp
 
 # the tests drive the host's docker through its socket, from a bread-docker

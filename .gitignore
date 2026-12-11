@@ -1,16 +1,12 @@
-# rock build artefacts
-build/
 *.rock
-*.oci
-
-# spread scratch
 tests/spread/tmp/
-
-# agent session claims
-.agents/
 .spread-reuse.*.yaml
+.agents/
 
 # rockcraft --destructive-mode
 parts/
 stage/
 prime/
+overlay/
+bundles/
+images/
