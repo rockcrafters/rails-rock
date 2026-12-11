@@ -38,8 +38,12 @@ jobs:
 
       - name: Install spread
         run: |
-          go install github.com/canonical/spread/cmd/spread@latest
-          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          bin=spread-linux-${{ matrix.arch }}
+          base=https://github.com/lczyk/spread-bread/releases/latest/download
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$bin"
+          curl -fsSL "$base/$bin.sha256" | sha256sum -c -
+          sudo install -m 0755 "$bin" /usr/local/bin/spread
 
       - name: Run spread tests (${{ matrix.arch }})
         run: spread docker:ubuntu-26.04-${{ matrix.arch }}
