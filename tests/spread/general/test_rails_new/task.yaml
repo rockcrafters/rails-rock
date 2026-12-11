@@ -1,2 +1,2 @@
-summary: A new app from the archive defaults locks and builds with no network
+summary: A new app from the archive defaults builds with no network and keeps its data
 execute: bash -ex test_rails_new.sh

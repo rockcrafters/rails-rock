@@ -3,7 +3,8 @@
 source common.sh
 
 name=test_pebble
-build_app "$name" "$SPREAD_PATH/examples/hello"
+new_app app
+build_app "$name" app
 ip=$(launch "$name" "$name")
 trap 'remove "$name"' EXIT
 

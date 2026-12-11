@@ -1,0 +1,2 @@
+summary: A new app on a rails the archive lacks bundles its own from rubygems.org
+execute: bash -ex test_own_rails.sh

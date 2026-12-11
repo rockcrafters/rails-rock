@@ -6,10 +6,6 @@ exclude:
   - .git
   - .agents
   - build
-  - examples/*/vendor/bundle
-  - examples/*/vendor/gems
-  - examples/*/tmp
-  - examples/*/log
   - tests/spread/tmp
 
 backends:

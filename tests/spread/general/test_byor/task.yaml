@@ -1,2 +1,0 @@
-summary: Build an app that bundles its own rails version
-execute: bash -ex test_byor.sh

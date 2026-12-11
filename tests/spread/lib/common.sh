@@ -1,10 +1,35 @@
 set -eux
 
+# new_app <dir> [rails generate args...] -- rails new in rails-build, with its
+# archive defaults and no network, copied out to <dir>
+function new_app() {
+    local dir="$1" tag
+    shift
+    tag="new-app-$(basename "$dir")-$$"
+    local generate=":"
+    if [ $# -gt 0 ]; then
+        generate="RAILS_ENV=development bin/rails generate $*"
+    fi
+    docker build --network=none --tag "$tag" - <<EOF
+FROM $RAILS_BUILD_IMAGE:latest
+WORKDIR /src
+RUN rails new app && cd app && $generate
+EOF
+    rm -rf "${dir:?}"
+    docker create --name "$tag" "$tag" > /dev/null
+    docker cp "$tag:/src/app" "$dir"
+    docker rm "$tag" > /dev/null
+    docker image rm "$tag" > /dev/null
+}
+
+# build_app <tag> <dir> [docker build args...]. the Dockerfiles name the
+# published rocks, so point them at the ones under test
 function build_app() {
-    docker build \
-        --build-arg "BUILD=$RAILS_BUILD_IMAGE:latest" \
-        --build-arg "BASE=$RAILS_IMAGE:latest" \
-        --tag "$1" "$2"
+    local tag="$1" dir="$2"
+    shift 2
+    sed -e "s|ghcr.io/rockcrafters/rails-rock/rails-build:[^ ]*|$RAILS_BUILD_IMAGE:latest|" \
+        -e "s|ghcr.io/rockcrafters/rails-rock/rails:[^ ]*|$RAILS_IMAGE:latest|" \
+        "$dir/Dockerfile" | docker build -f - "$@" --tag "$tag" "$dir"
 }
 
 # prints the bridge ip, how sibling containers reach the app

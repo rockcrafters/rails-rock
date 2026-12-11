@@ -3,28 +3,23 @@
 source common.sh
 
 name=test_rails_new
-docker build --network=none --tag "$name-new" - <<EOF
-FROM $RAILS_BUILD_IMAGE:latest
-WORKDIR /src
-RUN rails new my-app
-EOF
-
-rm -rf app
-docker create --name "$name-new" "$name-new" > /dev/null
-trap 'docker rm -f "$name-new" &>/dev/null || true' EXIT
-docker cp "$name-new:/src/my-app" app
+new_app app model Note body:string
 grep -Fxq '  ruby' app/Gemfile.lock
-
-cp "$SPREAD_PATH/examples/hello/Dockerfile" "$SPREAD_PATH/examples/hello/.dockerignore" app/
-docker build --network=none \
-    --build-arg "BUILD=$RAILS_BUILD_IMAGE:latest" \
-    --build-arg "BASE=$RAILS_IMAGE:latest" \
-    --tag "$name" app
+build_app "$name" app --network=none
 
 ip=$(launch "$name" "$name")
-trap 'remove "$name"; docker rm -f "$name-new" &>/dev/null || true' EXIT
+trap 'remove "$name"' EXIT
 wait_http "http://$ip:3000/up"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "http://$ip:3000/up")" = 200 ]
+
+# the database is prepared on start, as _daemon_ can write it, and a restart
+# keeps it
+runner() { docker exec "$name" pebble exec --context rails -- /app/bin/rails runner "$1"; }
+runner 'Note.create!(body: "spread-note")'
+docker restart "$name" > /dev/null
+ip=$(docker inspect "$name" --format '{{.NetworkSettings.Networks.bridge.IPAddress}}')
+wait_http "http://$ip:3000/up"
+runner 'puts Note.pluck(:body)' | grep -Fxq spread-note
 
 # nothing is bundled into the app, every gem comes from the rock
 paths=$(docker run --rm --workdir /app --entrypoint /usr/bin/ruby "$name" \
