@@ -9,7 +9,7 @@
 two chiselled [rocks](https://documentation.ubuntu.com/rockcraft/) for shipping a [ruby on rails](https://rubyonrails.org/) app in a multi-stage Dockerfile:
 
 - `rails-build` -- everything in `rails`, plus the `rails`, `rake` and `puma` commands, gcc, make, pkg-config, git, apt-get, and headers for ruby, libpq, libyaml, openssl and zlib. this is where `bundle install` and `assets:precompile` run.
-- `rails` -- ruby 3.3, rubygems, bundler, and rails 7.2 with puma, sqlite3, pg, bootsnap, propshaft, jbuilder and stimulus-rails, along with their runtime libraries (libpq, sqlite, libxml2, jemalloc, libyaml, openssl and tzdata). no shell and no compiler. runs the app in `/app` as `_daemon_`.
+- `rails` -- ruby 3.3, rubygems, bundler, and rails 7.2 with puma, sqlite3, pg, bootsnap, propshaft and jbuilder, along with their runtime libraries (libpq, sqlite, libxml2, jemalloc, libyaml, openssl and tzdata). no shell and no compiler. runs the app in `/app` as `_daemon_`.
 
 both rocks are built from ubuntu 26.04 debs, including rails and its gems, so native extensions compiled in `rails-build` work in `rails`. apps locked to the archive's rails version use the gems already in the rock. apps locked to another version bundle their own (see [which rails](#which-rails)).
 
@@ -17,7 +17,7 @@ both rocks are built from ubuntu 26.04 debs, including rails and its gems, so na
 FROM ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 AS build
 WORKDIR /app
 COPY Gemfile Gemfile.lock ./
-RUN bundle install
+RUN bundle install --local
 COPY . .
 RUN bin/rails assets:precompile
 
@@ -31,7 +31,7 @@ docker run -d -p 3000:3000 -e SECRET_KEY_BASE my-app
 curl -fsS http://localhost:3000/up
 ```
 
-the image carries no secrets. pass `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`) at runtime from your deployment environment. a standard rails app does not need either during `assets:precompile`. if your initializers read a secret at build time, pass it as a build secret instead of a build arg, `ENV` or dummy value so it stays out of the image layers:
+the image carries no secrets. pass `SECRET_KEY_BASE` (or `RAILS_MASTER_KEY`) at runtime from your deployment environment. an app made with the defaults below needs neither during `assets:precompile`. rails 7.2's active storage reads the secret at boot, so an app that uses it, or whose own initializers read one, has to get it at build time. pass it as a build secret instead of a build arg, `ENV` or dummy value so it stays out of the image layers:
 
 ```dockerfile
 RUN --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE bin/rails assets:precompile
@@ -47,23 +47,36 @@ see [examples/hello](examples/hello) for a complete app using the archive's rail
 
 bundler reuses any installed gem whose version matches `Gemfile.lock` and installs the rest into `vendor/gems`, so the lockfile decides which rails you run:
 
-- **the archive's rails** -- lock to rails 7.2.3 and the other gems in the rock. the app only bundles what the archive does not include, and the rest gets ubuntu security updates through the rock.
-- **your own rails** -- lock to any other version (e.g. rails 8) and the app bundles rails itself. the archive's copy stays unused in the rock.
+- **the archive's rails** -- lock to rails 7.2.3 and the other gems in the rock. every gem comes from the ubuntu archive and gets its security updates through the rock.
+- **your own rails** -- lock to any other version (e.g. rails 8) and the app bundles rails itself from rubygems.org. the archive's copy stays unused in the rock.
+
+the archive's rails is the default. `bundle install --local` in the Dockerfile never reaches rubygems.org and fails, naming the gems, if the lock needs one the rock lacks. drop `--local` to opt in to fetching them, as [examples/byor](examples/byor) does.
 
 to create a new app using the archive's rails:
 
 ```shell
-docker run --rm -v "$PWD:/src" -w /src -e BUNDLE_FROZEN=0 -e BUNDLE_FORCE_RUBY_PLATFORM=1 \
-    --entrypoint /usr/bin/bash ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 -c \
-    'rails new my-app --skip-bundle --asset-pipeline=propshaft && cd my-app && bundle install --prefer-local'
+docker run --rm -v "$PWD:/src" -w /src --entrypoint /usr/bin/rails \
+    ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 new my-app
 ```
 
-- `--prefer-local` tells bundler to pick installed gems over newer ones on rubygems.org.
-- `BUNDLE_FORCE_RUBY_PLATFORM` locks to the `ruby` platform so the archive's native gems (nokogiri, sqlite3, pg, puma, ...) are used instead of precompiled ones from rubygems.org.
-- `--asset-pipeline=propshaft` is needed because sprockets-rails is not in the archive. importmap-rails and turbo-rails are not in the archive either, so they get bundled into the app unless you pass `--minimal`.
-- the generated `config/database.yml` does not set a production sqlite path, so point it at `storage/` like [examples/hello](examples/hello) does.
+`rails new` in `rails-build` reads its defaults from `/root/.railsrc`, so the app needs nothing the archive does not have, and it locks without the network:
 
-to migrate an existing app, pin `gem "rails", "~> 7.2.3"`, remove `Gemfile.lock`, and run the same `docker run` command from the app directory with just `bundle install --prefer-local` after `-c`. `BUNDLE_FROZEN=0` allows bundler to write the new lockfile.
+- `--asset-pipeline=propshaft` since sprockets-rails is not in the archive.
+- `--skip-javascript` since importmap-rails and turbo-rails are not in the archive either.
+- `--skip-active-storage`, so `assets:precompile` needs no secret. this also skips action text and action mailbox.
+- `--skip-system-test`, `--skip-dev-gems`, `--skip-brakeman` and `--skip-rubocop` for the development and test gems the archive or the rock lacks.
+- a template that drops the `debug` gem, exempts `/up` from `force_ssl`'s https redirect so the pebble check reaches it, sets the production sqlite path under `storage/`, and runs `bundle lock --local` for the `ruby` platform, so the lock is portable across architectures and picks the archive's native gems.
+
+flags on the command line win over the rc file, e.g. `rails new my-app --no-skip-active-storage`. `rails new --no-rc` gives stock rails, with gems from rubygems.org.
+
+to migrate an existing app, pin `gem "rails", "~> 7.2.3"`, remove `Gemfile.lock`, and lock it against the rock from the app directory:
+
+```shell
+docker run --rm -v "$PWD:/src" -w /src -e BUNDLE_FROZEN=0 -e BUNDLE_FORCE_RUBY_PLATFORM=1 \
+    --entrypoint /usr/bin/bundle ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 lock --local
+```
+
+it names any gem the archive does not have. drop or replace those, or opt in to fetching them as above.
 
 ## running
 
