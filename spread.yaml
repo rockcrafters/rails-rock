@@ -59,16 +59,8 @@ suites:
       apt-get update -q
       DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends skopeo
       arch="$(dpkg --print-architecture)"
-      load() {
-        local rock="$1" image="$2"
-        if [ ! -f "$rock" ]; then
-          echo "no $rock, build it with make build" >&2
-          exit 1
-        fi
-        skopeo --insecure-policy copy "oci-archive:$rock" "docker-daemon:$image:latest"
-      }
-      load "$SPREAD_PATH/rails/7.2-26.04/rails_7.2-26.04_$arch.rock" "$RAILS_IMAGE"
-      load "$SPREAD_PATH/rails-build/7.2-26.04/rails-build_7.2-26.04_$arch.rock" "$RAILS_BUILD_IMAGE"
+      skopeo --insecure-policy copy "oci-archive:$SPREAD_PATH/rails/7.2-26.04/rails_7.2-26.04_$arch.rock" "docker-daemon:$RAILS_IMAGE:latest"
+      skopeo --insecure-policy copy "oci-archive:$SPREAD_PATH/rails-build/7.2-26.04/rails-build_7.2-26.04_$arch.rock" "docker-daemon:$RAILS_BUILD_IMAGE:latest"
       mkdir -p "$TMPDIR"
 
     restore: |
