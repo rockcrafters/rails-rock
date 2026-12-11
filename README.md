@@ -26,36 +26,9 @@ FROM ghcr.io/rockcrafters/rails-rock/rails:7.2-26.04
 COPY --from=build --chown=584792:584792 /app /app
 ```
 
-> [!WARNING]
-> rails 7.2 might need storage secrets at build time. do *not* use build args or `ENV` for secrets. instead use build secrets.
->
-> ```dockerfile
-> RUN --mount=type=secret,id=SECRET_KEY_BASE,env=SECRET_KEY_BASE bin/rails assets:precompile
-> ```
->
-> ```shell
-> docker build --secret id=SECRET_KEY_BASE -t my-app .
-> ```
+## the troley problem
 
-## which rails
-
-bundler reuses any installed gem whose version matches `Gemfile.lock` and installs the rest into `vendor/gems`, so the lockfile decides which rails you run:
-
-- **the archive's rails** -- lock to rails 7.2.3 and the other gems in the rock. every gem comes from the ubuntu archive and gets its security updates through the rock.
-- **your own rails** -- lock to any other version (e.g. rails 8) and the app bundles rails itself from rubygems.org. the archive's copy stays unused in the rock.
-
-the archive's rails is the default. `bundle install --local` in the Dockerfile never reaches rubygems.org and fails, naming the gems, if the lock needs one the rock lacks. drop `--local` to opt in to fetching them.
-
-`rails new` in `rails-build`, as at the top, reads its defaults from `/root/.railsrc`, so the app needs nothing the archive does not have, and it locks without the network:
-
-- `--asset-pipeline=propshaft` since sprockets-rails is not in the archive.
-- `--skip-javascript` since importmap-rails and turbo-rails are not in the archive either.
-- `--skip-active-storage`, so `assets:precompile` needs no secret. this also skips action text and action mailbox.
-- `--skip-system-test`, `--skip-dev-gems`, `--skip-brakeman` and `--skip-rubocop` for the development and test gems the archive or the rock lacks.
-- `--skip-docker`, since the template writes a Dockerfile for the rocks instead, with a `.dockerignore`, and adds `/vendor/gems` to `.gitignore`.
-- a template that drops the `debug` gem, exempts `/up` from `force_ssl`'s https redirect so the pebble check reaches it, sets the production sqlite path under `storage/`, and runs `bundle lock --local` for the `ruby` platform, so the lock is portable across architectures and picks the archive's native gems.
-
-flags on the command line win over the rc file, e.g. `rails new my-app --no-skip-active-storage`. `rails new --no-rc` gives stock rails, with gems from rubygems.org.
+when building ruby the lockfile of your app decides whihc gems to run. any gems which match the ones already installed will be uses, and the rest will be installed into `vendor/gems`. if you want to use rails from this rock, your lockfile must lock to rails matching the verion in the rock.
 
 to migrate an existing app, pin `gem "rails", "~> 7.2.3"`, remove `Gemfile.lock`, and lock it against the rock from the app directory:
 
@@ -64,34 +37,18 @@ docker run --rm -v "$PWD:/src" -w /src -e BUNDLE_FROZEN=0 -e BUNDLE_FORCE_RUBY_P
     --entrypoint /usr/bin/bundle ghcr.io/rockcrafters/rails-rock/rails-build:7.2-26.04 lock --local
 ```
 
-it names any gem the archive does not have. drop or replace those, or opt in to fetching them as above.
+it names any gem the archive does not have. drop or replace those, or opt in to fetching them by dropping `--local`.
 
-## running
+--- 
 
-the `rails` service runs `/usr/local/bin/rails-serve` in place of the `bin/docker-entrypoint` that rails generates. if `config/database.yml` exists, it runs `bin/rails db:prepare`, then starts `bin/rails server` on `0.0.0.0:3000`. the pebble `up` check polls `/up`.
+`rails new` in `rails-build` reads its defaults from `/root/.railsrc`. The default config sets up the app to only use what's included in the rock.
 
-env | default | effect
----|---|---
-`RAILS_ENV` | `production` |
-`PORT` | `3000` | read by the `config/puma.rb` rails generates
-`RAILS_DB_PREPARE` | | `false` skips `db:prepare`
-`BINDING` | `0.0.0.0` | address the server listens on
-`LD_PRELOAD` | `/usr/local/lib/libjemalloc.so` | empty to run without jemalloc
-
-`COPY --chown` gives the app files to `_daemon_` (uid 584792) so it can write to `tmp/`, `log/` and `storage/`. mount a volume at `/app/storage` to persist a sqlite database.
-
-because the rock has no shell, run one-off commands through pebble or by invoking the program directly:
-
-```shell
-docker exec my-app pebble exec --context rails -- /app/bin/rails runner 'p Note.count'
-docker run --rm --workdir /app --entrypoint /usr/bin/ruby my-app bin/rails --version
-```
-
-## building
-
-both rocks set `BUNDLE_FROZEN=1`, `BUNDLE_WITHOUT=development:test`, and `BUNDLE_VERSION=system` (so bundler uses the version in the rock rather than the one in `Gemfile.lock`). `GEM_HOME=/app/vendor/gems` puts app-specific gems inside `/app`, while `GEM_PATH` keeps the archive's gems on the lookup path after them.
-
-if a gem needs a library that `rails-build` does not include, install its `-dev` package with `apt-get` in the build stage. the runtime library still has to be in the `rails` rock, which currently includes libpq, sqlite, libxml2, libxslt, libyaml, openssl and zlib. gems needing other libraries, such as mysql2 (libmariadb) or image_processing (libvips), are not supported yet.
+- `--asset-pipeline=propshaft` since sprockets-rails is not in the archive.
+- `--skip-javascript` since importmap-rails and turbo-rails are not in the archive.
+- `--skip-active-storage`, so `assets:precompile` needs no secret. this also skips action text and action mailbox.
+- `--skip-system-test`, `--skip-dev-gems`, `--skip-brakeman` and `--skip-rubocop` for the development and test gems the archive or the rock lacks.
+- `--skip-docker`, since the template writes a Dockerfile for the rocks instead, with a `.dockerignore`, and adds `/vendor/gems` to `.gitignore`.
+- a template that drops the `debug` gem, exempts `/up` from `force_ssl`'s https redirect so the pebble check reaches it, sets the production sqlite path under `storage/`, and runs `bundle lock --local` for the `ruby` platform, so the lock is portable across architectures and picks the archive's native gems.
 
 ## developing
 
