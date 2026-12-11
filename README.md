@@ -54,10 +54,10 @@ it names any gem the archive does not have. drop or replace those, or opt in to 
 
 ```shell
 make build   # needs linux and rockcraft
-make test    # needs docker and spread, using the rocks from make build
+make test    # needs docker, spread and ssh-keyscan, using the rocks from make build
 ```
 
-tests are [spread](https://github.com/canonical/spread) tasks under `tests/spread/` using the [spread-bread](https://github.com/lczyk/spread-bread) docker backend. they build sample apps on the two rocks and run them as sibling containers.
+tests are [spread](https://github.com/canonical/spread) tasks under `tests/spread/`. spread runs them in a [spread-bread](https://github.com/lczyk/spread-bread) `bread-docker` container with the host's docker socket mounted, so every app they build and run is a sibling container on the host. the backend is inline in `spread.yaml`. the tests make their apps with `rails new` in `rails-build`, so no sample apps are committed.
 
 some packages do not have slice definitions in [chisel-releases](https://github.com/canonical/chisel-releases) yet. those live in each rock's `slices/` directory and are overlaid onto the release before cutting. the build fails as soon as a local slice file matches upstream, so we know to remove it.
 
