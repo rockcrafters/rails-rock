@@ -18,7 +18,7 @@ else
   $(error unsupported host arch: $(UNAME_M))
 endif
 
-SPREAD_FILTER ?= craft-adhoc:ubuntu-26.04-$(NATIVE_ARCH)
+SPREAD_FILTER ?= docker:ubuntu-26.04-$(NATIVE_ARCH)
 
 RAILS_ROCK := rails/$(VERSION)/rails_$(VERSION)_$(NATIVE_ARCH).rock
 BUILD_ROCK := rails-build/$(VERSION)/rails-build_$(VERSION)_$(NATIVE_ARCH).rock

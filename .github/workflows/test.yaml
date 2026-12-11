@@ -42,4 +42,4 @@ jobs:
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
 
       - name: Run spread tests (${{ matrix.arch }})
-        run: spread craft-adhoc:ubuntu-26.04-${{ matrix.arch }}
+        run: spread docker:ubuntu-26.04-${{ matrix.arch }}
