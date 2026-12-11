@@ -27,8 +27,8 @@ wait_http "http://$ip:3000/up"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "http://$ip:3000/up")" = 200 ]
 
 # nothing is bundled into the app, every gem comes from the rock
-paths=$(docker run --rm --workdir /app --entrypoint /usr/bin/bundle "$name" \
-    exec ruby -e 'puts Bundler.load.specs.map(&:full_gem_path)')
+paths=$(docker run --rm --workdir /app --entrypoint /usr/bin/ruby "$name" \
+    -rbundler/setup -e 'puts Bundler.load.specs.map(&:full_gem_path)')
 grep -q '/rails-7\.2\.' <<< "$paths"
 if grep '^/app/' <<< "$paths"; then
     exit 1

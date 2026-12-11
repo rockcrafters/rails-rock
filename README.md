@@ -96,7 +96,7 @@ because the rock has no shell, run one-off commands through pebble or by invokin
 
 ```shell
 docker exec my-app pebble exec --context rails -- /app/bin/rails runner 'p Note.count'
-docker run --rm --workdir /app --entrypoint /usr/bin/bundle my-app exec rails --version
+docker run --rm --workdir /app --entrypoint /usr/bin/ruby my-app bin/rails --version
 ```
 
 ## building

@@ -20,6 +20,6 @@ ip=$(docker inspect "$name" --format '{{.NetworkSettings.Networks.bridge.IPAddre
 wait_http "http://$ip:3000/up"
 curl -fsS "http://$ip:3000/notes.json" | grep -Fq '"spread-note"'
 
-docker run --rm --workdir /app --entrypoint /usr/bin/bundle "$name" \
-    exec ruby -e 'puts Gem.loaded_specs.fetch("rails").full_gem_path' \
+docker run --rm --workdir /app --entrypoint /usr/bin/ruby "$name" \
+    -rbundler/setup -e 'puts Gem.loaded_specs.fetch("rails").full_gem_path' \
     | grep -q '^/usr/share/rubygems-integration/all/gems/rails-7\.2\.'

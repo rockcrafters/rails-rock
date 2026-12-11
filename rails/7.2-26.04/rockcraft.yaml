@@ -81,7 +81,6 @@ parts:
         libsqlite3-0_libs \
         puma_rubygems \
         ruby-bootsnap_rubygems \
-        ruby-bundler_bins \
         ruby-jbuilder_rubygems \
         ruby-pg_rubygems \
         ruby-propshaft_rubygems \
